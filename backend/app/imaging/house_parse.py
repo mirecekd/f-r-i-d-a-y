@@ -3,6 +3,7 @@
 
 from typing import Any
 
+from app.imaging.plan_polygons import parse_polygon, parse_printed_dims
 from app.vision.parse import AnalysisParseError, extract_json
 
 SIDES = ("n", "e", "s", "w")
@@ -41,7 +42,8 @@ def _room(r: Any) -> dict[str, Any] | None:
               "confidence": _conf(c.get("confidence"))} for c in r.get("dimension_candidates") or [] if isinstance(c, dict)]
     furn = [_s(f.get("kind"), 20) for f in r.get("furniture") or [] if isinstance(f, dict)]
     return {
-        "name": _s(r["name"], 80), "width_m": _n(r.get("width_m")), "depth_m": _n(r.get("depth_m")),
+        "name": _s(r["name"], 80), "number": _s(r.get("number"), 12) or None, "polygon": parse_polygon(r.get("polygon")),
+        "width_m": _n(r.get("width_m")), "depth_m": _n(r.get("depth_m")),
         "dimension_source": _s(r.get("dimension_source"), 12).lower() or None, "dimension_confidence": _conf(r.get("dimension_confidence")),
         "candidates": [c for c in cands if c["width_m"] and c["depth_m"]][:6],
         "relative_to": _s(r.get("relative_to"), 80) or None, "side": _side(r.get("side")),
@@ -75,6 +77,21 @@ def _exterior(v: Any) -> dict[str, Any]:
             "confidence": _conf(v.get("confidence"))}
 
 
+_UNIT_M = {"mm": 0.001, "cm": 0.01, "m": 1.0}
+
+
+def printed_outer(v: Any) -> tuple[float, float] | None:
+    """(width_m, depth_m) of the printed outer dimensions of the main block, converted from the printed unit; None when unusable."""
+    if not isinstance(v, dict):
+        return None
+    unit = _UNIT_M.get(_s(v.get("unit"), 4).lower())
+    w, d = _n(v.get("width"), 0.0, 1e6), _n(v.get("depth"), 0.0, 1e6)
+    if unit is None or w is None or d is None:
+        return None
+    w, d = w * unit, d * unit
+    return (round(w, 3), round(d, 3)) if 1.0 <= min(w, d) and max(w, d) <= 100.0 else None
+
+
 def _texts(v: Any, n: int = 12) -> list[str]:
     return [_s(t, 300) for t in v if _s(t, 300)][:n] if isinstance(v, list) else []
 
@@ -91,7 +108,8 @@ def parse_house(text: str) -> dict[str, Any]:
                  "wall_color": _s(p.get("wall_color"), 40) or None,
                  "furniture": _texts(p.get("furniture"), 10)} for p in raw.get("interior_photos") or [] if isinstance(p, dict) and _s(p.get("room"), 80)]
     return {"summary": _s(raw.get("summary"), 800), "storeys": storeys, "exterior": _exterior(raw.get("exterior")),
-            "interior_photos": interior, "scale_hints": _texts(raw.get("scale_hints")), "conflicts": _texts(raw.get("conflicts")),
+            "interior_photos": interior, "printed_outer": printed_outer(raw.get("printed_outer")),
+            "printed_dims": parse_printed_dims(raw.get("printed_dims")), "scale_hints": _texts(raw.get("scale_hints")), "conflicts": _texts(raw.get("conflicts")),
             "confidence": {k: _conf(conf.get(k)) for k in ("overall", "rooms", "exterior")},
             "open_questions": _texts(raw.get("open_questions"), 10)}
 

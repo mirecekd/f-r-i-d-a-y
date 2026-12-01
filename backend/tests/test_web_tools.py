@@ -61,7 +61,7 @@ def article(n: int) -> bytes:
 def test_tools_are_registered_with_long_flags():
     rig = Rig({})
     t = rig.registry.tools
-    assert set(t) == {"web_add", "web_refresh", "web_read", "web_compare"}
+    assert set(t) == {"web_add", "web_refresh", "web_read", "web_compare", "open_page"}
     assert t["web_add"].long and t["web_add"].scheduling == "WHEN_IDLE" and not t["web_read"].long
 
 

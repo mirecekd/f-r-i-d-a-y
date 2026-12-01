@@ -6,7 +6,7 @@ import { views } from "../views/host";
 
 const CONFIRM_MS = 3000;
 const CONFIRM_ABOVE = 3;
-const NOTE = "Nova konverzace";
+const NOTE = "New conversation";
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 /** Speech bubble with a plus, built as DOM nodes (no HTML string). */
@@ -29,7 +29,7 @@ function make<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text =
   return el;
 }
 
-/** "Nova konverzace" in the chat panel header: asks the server to forget the context, then empties the log. */
+/** "New conversation" in the chat panel header: asks the server to forget the context, then empties the log. */
 export class NewChat {
   private button = make("button", "nc-btn");
   private ask = make("span", "nc-ask");
@@ -42,13 +42,13 @@ export class NewChat {
     this.button.setAttribute("aria-label", NOTE);
     this.button.append(icon());
     this.button.onclick = () => this.request();
-    const yes = make("button", "nc-yes", "Ano");
-    const no = make("button", "nc-no", "Ne");
+    const yes = make("button", "nc-yes", "Yes");
+    const no = make("button", "nc-no", "No");
     for (const b of [yes, no]) b.type = "button";
     yes.onclick = () => this.confirmed();
     no.onclick = () => this.cancel();
     this.ask.hidden = true;
-    this.ask.append(make("span", "nc-q", "Opravdu?"), yes, no);
+    this.ask.append(make("span", "nc-q", "Really?"), yes, no);
     head.append(make("span", "nc-title", "Chat"), this.ask, this.button);
     document.getElementById("chat")!.prepend(head);
     addEventListener("keydown", (e) => {

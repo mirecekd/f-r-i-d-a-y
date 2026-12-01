@@ -9,8 +9,8 @@ from app.memory import client, focus, graph
 from app.views import view_msg
 
 GRAPH_VIEW_TITLE = "Memory graph"
-LOADING_TEXT = "Nacitam pamet..."
-SEARCHING_TEXT = "Hledam v pameti..."
+LOADING_TEXT = "Loading memory..."
+SEARCHING_TEXT = "Searching memory..."
 
 Send = Callable[[dict[str, Any]], Awaitable[None]]
 

@@ -22,14 +22,14 @@ SUMMARY_CHARS = 160
 
 # Prepended to every request: the text comes from speech recognition at a desk.
 PREFIX = (
-    "[Hlasovy vstup z tabletu u stolu, muze obsahovat chyby rozpoznani. Odpovez cesky, "
-    "maximalne dvema kratkymi vetami, bez markdownu, odrazek a URL - bude se cist nahlas. "
-    "Pri nevratne nebo nejednoznacne akci se nejdriv zeptej.]\n"
+    "[Voice input from a tablet at a desk; it may contain speech-recognition errors. Answer in Czech, "
+    "in at most two short sentences, without markdown, bullet points or URLs - it will be read aloud. "
+    "Before an irreversible or ambiguous action, ask first.]\n"
 )
 
 PARAMETERS = {
     "type": "object",
-    "properties": {"request": {"type": "string", "description": "The whole task in one or two sentences, in Czech"}},
+    "properties": {"request": {"type": "string", "description": "The whole task in one or two sentences (the user speaks Czech by default)"}},
     "required": ["request"],
 }
 

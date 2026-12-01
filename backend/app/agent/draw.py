@@ -5,7 +5,7 @@ from collections.abc import Callable
 from typing import Any
 
 from app.agent.loop import Emit, run_agent
-from app.agent.prompt import AGENT_PROMPT
+from app.agent.prompt import agent_prompt
 from app.voice.tools import Tool
 
 DRAW_DESCRIPTION = (
@@ -21,7 +21,7 @@ def make_draw_tool(model_for: Callable[[], str], scene_tools: Callable[[], dict[
         request = str(args.get("request", "")).strip()
         if not request:
             return {"error": "request is empty"}
-        messages = [{"role": "system", "content": AGENT_PROMPT}, {"role": "user", "content": request}]
+        messages = [{"role": "system", "content": agent_prompt()}, {"role": "user", "content": request}]
         summary = await run_agent(model_for(), messages, scene_tools(), emit)
         return {"ok": True, "summary": summary}
 

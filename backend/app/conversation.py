@@ -7,7 +7,7 @@ from app.scene import SceneStore
 from app.stop import StopController
 from app.voice import VoiceBridge
 
-NOTICE = "Nova konverzace"
+NOTICE = "New conversation"
 
 
 async def new_conversation(

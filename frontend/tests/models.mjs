@@ -30,17 +30,17 @@ await page.evaluate((cat) => window.__friday.emit({
   t: "models", catalog: cat, pinned: { agent_model: "gemini-3.5-flash", chat_model: "gemini-3.8-live" },
 }), catalog);
 
-const ids = async (idx) => {
-  const wrap = page.locator(".mp").nth(idx);
+const ids = async (role) => {
+  const wrap = page.locator(`.mg-row[data-role="${role}"] .mp`).first();
   await wrap.locator(".mp-btn").click();
   const list = await wrap.locator(".mp-opt").evaluateAll((os) => os.map((o) => o.dataset.id));
   const caps = await wrap.locator(".mp-cap").count();
   return { wrap, list, caps };
 };
-const agent = await ids(0);
+const agent = await ids("agent");
 await page.screenshot({ path: `${out}/agent.png` });
 await page.keyboard.press("Escape");
-const chat = await ids(1);
+const chat = await ids("chat");
 await page.screenshot({ path: `${out}/chat.png` });
 console.log("agent:", agent.list.join(", "), "badges", agent.caps);
 console.log("chat:", chat.list.join(", "));

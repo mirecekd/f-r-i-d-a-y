@@ -67,7 +67,7 @@ def filled_spec(name: str, spec: dict[str, Any] | None) -> dict[str, Any]:
     return {**(info.defaults(spec) if info.defaults else {}), **spec}
 
 
-def catalog() -> str:
-    """One line per pack with its example spec (compact JSON), for tool descriptions."""
+def catalog(names: list[str] | None = None) -> str:
+    """One line per pack (all, or `names`) with its example spec (compact JSON), for tool descriptions."""
     import json
-    return "; ".join(f"{n}: {json.dumps(pack_info(n).example, separators=(',', ':'))}" for n in list_packs())
+    return "; ".join(f"{n}: {json.dumps(pack_info(n).example, separators=(',', ':'))}" for n in names or list_packs())

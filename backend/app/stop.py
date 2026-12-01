@@ -40,7 +40,7 @@ class StopController:
             cancelled.append("voice")
         await self._emit({"t": "state", "state": "idle"})
         await self._emit({"t": "stopped", "cancelled": cancelled})
-        await self._emit({"t": "notice", "text": "Zastaveno"})
+        await self._emit({"t": "notice", "text": "Stopped"})
         await self.update_busy()
         return cancelled
 

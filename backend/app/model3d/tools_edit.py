@@ -116,7 +116,7 @@ def register_edit_tools(reg: ToolRegistry, s: ModelSession) -> None:
         return {"models": s.store.list(), "details": details, "current": s.current}
 
     pj = {"type": "object", "description": "Part: {id, kind (box|cylinder|extrude|polyline|label|image|gltf|group|...), name?, parent?, pos?, rot?, scale?, color?, opacity?, layer?, tags?, props? (free metadata), geom? (kind props such as pts/text/url), visible?}. For unit primitives (box, cylinder) scale is the size in model units."}
-    add_tool(reg, "model_create", "Create an empty parametric model (assembly of parts). units default mm; ids are lower-cased (PCB Model -> pcb_model) and an existing id returns an error. For a PCB, enclosure or building prefer pack_generate, which creates the model and all parts in one call.",
+    add_tool(reg, "model_create", "Create an empty parametric model (assembly of parts). units default mm; ids are lower-cased (PCB Model -> pcb_model) and an existing id returns an error. For a PCB or enclosure prefer pack_generate, which creates the model and all parts in one call.",
              {"id": STR, "units": {"type": "string", "description": "mm (default), cm, m, in"}}, ["id"], create)
     add_tool(reg, "model_add_part", "Add one part to a model; it is persisted and drawn at once.", {"model": M, "part": pj, "frame": FRAME}, ["part"], add_part)
     add_tool(reg, "model_edit_part", "Change fields of a part; props and geom merge key-wise (null deletes a key).", {"model": M, "id": STR, "props": {"type": "object"}, "frame": FRAME}, ["id", "props"], edit_part)

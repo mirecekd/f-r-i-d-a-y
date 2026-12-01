@@ -81,10 +81,10 @@ export class Capture {
       await this.video.play().catch(() => {});
       this.show();
       this.setSending(this.voiceOn);
-      if (!this.voiceOn) this.notify("Zapni mikrofon - Friday vidi jen behem hlasove relace");
+      if (!this.voiceOn) this.notify("Turn the microphone on - Friday only sees during a voice session");
     } catch (e) {
       console.warn("capture unavailable", e);
-      this.notify(source === "camera" ? "Kamera neni dostupna" : "Sdileni obrazovky neni dostupne");
+      this.notify(source === "camera" ? "The camera is not available" : "Screen sharing is not available");
     } finally {
       this.starting = false;
     }

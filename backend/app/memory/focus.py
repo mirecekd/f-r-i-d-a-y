@@ -72,7 +72,7 @@ def _hit_node(hit: dict, record: dict, nodes: dict[str, dict]) -> tuple[str, str
 def _summary(query: str, hits: list[dict]) -> str:
     q = clean(query, 60)
     if not hits:
-        return f"Nic nenalezeno k dotazu '{q}'."
+        return f"Nothing found for the query '{q}'."
     parts = "; ".join(h["snippet"] or h["label"] for h in hits[:3])
     return clean(f"K dotazu '{q}' jsem nasel {len(hits)} zaznamu. Nejvyraznejsi: {parts}", SUMMARY_MAX)
 

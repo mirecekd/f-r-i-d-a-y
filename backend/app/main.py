@@ -20,8 +20,11 @@ from app.files import router as files_router
 from app.mcp import api_router as mcp_router
 from app.memory.handlers import memory_search, show_memory_graph
 from app.memory.warm import lifespan
+from app.recordings import router as recordings_router
 from app.scene import SceneStore
 from app.scene_demo import DEMO_CAMERA, demo_objects
+from app.scene_move import KIND as SCENE_MOVE
+from app.scene_move import handle_scene_move
 from app.stop import StopController
 from app.views_demo import sample_views
 from app.vision import router as vision_router
@@ -42,6 +45,7 @@ app.include_router(vision_router)
 app.include_router(files_router)
 app.include_router(mcp_router)
 app.include_router(assets_router)
+app.include_router(recordings_router)
 
 
 @app.get("/health")
@@ -133,6 +137,8 @@ async def handle(ws: WebSocket, msg: dict, voice: VoiceBridge, agent: AgentSessi
         await agent.web.on_message(msg)
     elif kind in ("undo", "redo"):
         await agent.undo.on_message(msg)
+    elif kind == SCENE_MOVE:
+        await handle_scene_move(ws.send_json, agent, msg)
     elif kind == "select":
         scene.select(msg.get("ids", []))
     elif kind == "demo" and os.getenv("FRIDAY_DEMO") == "1" and msg.get("what") == "scene":

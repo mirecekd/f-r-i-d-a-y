@@ -70,28 +70,28 @@ export function buildMemoryUi(hooks: UiHooks): MemoryUi {
   const holder = el("div", "mg-canvas");
   const search = el("input", "mg-search");
   search.type = "search";
-  search.placeholder = "Hledat v pameti...";
+  search.placeholder = "Search memory...";
   search.autocomplete = "off";
   search.oninput = () => hooks.search(search.value.trim().toLowerCase());
   const submit = () => search.value.trim() && hooks.submit(search.value.trim());
   search.onkeydown = (e) => { if (e.key === "Enter") submit(); };
-  const find = button("mg-btn mg-find", "Hledat v pameti", icon(ICON_FIND));
+  const find = button("mg-btn mg-find", "Search memory", icon(ICON_FIND));
   find.onclick = submit;
   const busy = el("div", "mg-busy");
   busy.hidden = true;
   busy.setAttribute("role", "status");
-  const busyText = el("span", "", "Hledam v pameti...");
-  const busyStop = el("button", "mg-cancel", "Zrusit hledani");
+  const busyText = el("span", "", "Searching memory...");
+  const busyStop = el("button", "mg-cancel", "Cancel search");
   busyStop.type = "button";
   busyStop.onclick = () => hooks.cancel();
   busy.append(el("span", "mg-spin"), busyText, busyStop);
   const status = el("div", "mg-status");
-  const gear = button("mg-btn mg-gear", "Filtry a zobrazeni", icon(ICON_GEAR));
+  const gear = button("mg-btn mg-gear", "Filters and display", icon(ICON_GEAR));
   gear.setAttribute("aria-expanded", "false");
   gear.onclick = () => hooks.toggleFilters();
-  const full = button("mg-btn mg-fs", "Cela obrazovka", icon(ICON_FULL));
+  const full = button("mg-btn mg-fs", "Full screen", icon(ICON_FULL));
   full.onclick = () => hooks.toggleFull();
-  const close = button("mg-btn mg-close", "Zavrit", icon("M6 6l12 12M18 6L6 18"));
+  const close = button("mg-btn mg-close", "Close", icon("M6 6l12 12M18 6L6 18"));
   close.onclick = () => hooks.close();
   const bar = el("div", "mg-bar");
   const barRow = el("div", "mg-bar-row");
@@ -124,7 +124,7 @@ export function buildMemoryUi(hooks: UiHooks): MemoryUi {
     setSearchText: (text) => (search.value = text),
     setBusy(query) {
       busy.hidden = query === null;
-      busyText.textContent = "Hledam v pameti...";
+      busyText.textContent = "Searching memory...";
       busy.title = query ?? "";
     },
     mountHits: (panel) => root.append(panel),
@@ -140,22 +140,22 @@ export function buildMemoryUi(hooks: UiHooks): MemoryUi {
     },
     mountDrawer: (drawer) => root.append(drawer),
     setFull(on) {
-      full.title = on ? "Zpet do panelu" : "Cela obrazovka";
+      full.title = on ? "Back to the panel" : "Full screen";
       full.classList.toggle("on", on);
     },
     showCard(node, links) {
       current = node;
       card.hidden = !node;
       if (!node) return;
-      const ask = button("mg-ask", "Zeptat se Friday");
-      ask.append(el("span", "", "Zeptat se Friday"));
+      const ask = button("mg-ask", "Ask Friday");
+      ask.append(el("span", "", "Ask Friday"));
       ask.onclick = () => current && hooks.ask(current);
-      const x = button("mg-card-x", "Zavrit kartu", icon("M6 6l12 12M18 6L6 18"));
+      const x = button("mg-card-x", "Close the card", icon("M6 6l12 12M18 6L6 18"));
       x.onclick = () => hooks.deselect();
       const kind = el("span", "mg-kind", node.kind);
       kind.style.setProperty("--k", KIND_COLOR[node.kind]);
-      const rows = [el("div", "mg-row", `Projekt: ${node.project || "-"}`), el("div", "mg-row", `Spojeni: ${links}`)];
-      if (node.ts > 0) rows.push(el("div", "mg-row", `Cas: ${new Date(node.ts).toLocaleString("cs-CZ")}`));
+      const rows = [el("div", "mg-row", `Project: ${node.project || "-"}`), el("div", "mg-row", `Links: ${links}`)];
+      if (node.ts > 0) rows.push(el("div", "mg-row", `Time: ${new Date(node.ts).toLocaleString("en-GB")}`));
       card.replaceChildren(x, kind, el("h3", "mg-label", node.label), ...rows, ask);
     },
     tip(text, x, y) {

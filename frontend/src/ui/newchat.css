@@ -1,4 +1,4 @@
-/* frontend/src/ui/newchat.css - chat panel header with the "Nova konverzace" button */
+/* frontend/src/ui/newchat.css - chat panel header with the "New conversation" button */
 .nc-head { display: flex; align-items: center; gap: 8px; min-height: 44px; flex: none; }
 .nc-title { flex: 1; font-family: Orbitron, sans-serif; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
 .nc-btn { width: 44px; height: 44px; padding: 0; border-radius: 12px; display: grid; place-items: center; }

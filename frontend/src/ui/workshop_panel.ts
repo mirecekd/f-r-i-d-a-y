@@ -42,18 +42,18 @@ export class WorkshopPanel {
 
   constructor(private act: PanelActions) {
     this.root.hidden = true;
-    this.root.setAttribute("aria-label", "Dilna");
-    this.collapse = button("-", "ws-collapse", "Sbalit nebo rozbalit panel", () => this.setCollapsed(!this.root.classList.contains("collapsed")));
+    this.root.setAttribute("aria-label", "Workshop");
+    this.collapse = button("-", "ws-collapse", "Collapse or expand the panel", () => this.setCollapsed(!this.root.classList.contains("collapsed")));
     this.collapse.setAttribute("aria-expanded", "true");
     const head = el("div", "ws-head");
-    head.append(el("span", "ws-name", "DILNA"), this.title, this.collapse);
+    head.append(el("span", "ws-name", "WORKSHOP"), this.title, this.collapse);
     const acts = el("div", "ws-acts");
     acts.append(
-      button("Zpet", "ws-undo", "Vratit posledni zmenu", () => act.undo()),
-      button("Znovu", "ws-redo", "Provest vracenou zmenu znovu", () => act.redo()),
-      button("Odejit z dilny", "ws-leave", "Zpet na plochu (Esc)", () => act.leave()),
+      button("Undo", "ws-undo", "Undo the last change", () => act.undo()),
+      button("Redo", "ws-redo", "Redo the undone change", () => act.redo()),
+      button("Leave workshop", "ws-leave", "Back to the desk (Esc)", () => act.leave()),
     );
-    this.body.append(this.notes, el("div", "ws-h", "PARAMETRY"), this.params, el("div", "ws-h", "ZDROJE"), this.sources, this.hint, acts, this.askForm());
+    this.body.append(this.notes, el("div", "ws-h", "PARAMETERS"), this.params, el("div", "ws-h", "SOURCES"), this.sources, this.hint, acts, this.askForm());
     this.root.append(head, this.body);
     document.body.append(this.root);
   }
@@ -61,10 +61,10 @@ export class WorkshopPanel {
   private askForm(): HTMLFormElement {
     const form = el("form", "ws-ask");
     const input = el("input", "ws-ask-input");
-    input.placeholder = "Zeptat se...";
-    input.setAttribute("aria-label", "Zeptat se na dilnu");
+    input.placeholder = "Ask...";
+    input.setAttribute("aria-label", "Ask about the workshop");
     input.autocomplete = "off";
-    const go = el("button", "ws-ask-go", "Zeptat se");
+    const go = el("button", "ws-ask-go", "Ask");
     go.type = "submit";
     form.append(input, go);
     form.onsubmit = (e) => {
@@ -86,7 +86,7 @@ export class WorkshopPanel {
   update(s: WorkshopState): void {
     this.root.hidden = !s.open;
     if (!s.open) return;
-    this.title.textContent = s.title || "Nova dilna";
+    this.title.textContent = s.title || "New workshop";
     this.notes.replaceChildren(...s.notes.map((n) => el("div", "ws-note", n)));
     if (sameParamShape(this.shown, s.params)) for (const p of s.params) this.setValue(p);
     else this.buildParams(s.params);
@@ -118,7 +118,7 @@ export class WorkshopPanel {
     field.type = "text";
     field.inputMode = "decimal";
     field.value = formatValue(p.value, p.step);
-    field.setAttribute("aria-label", `${p.label} - hodnota`);
+    field.setAttribute("aria-label", `${p.label} - value`);
     slider.oninput = () => { field.value = formatValue(Number(slider.value), p.step); this.act.param(p.name, Number(slider.value)); };
     slider.onchange = () => this.act.commit(p.name);
     field.onkeydown = (e) => e.stopPropagation();
@@ -137,9 +137,9 @@ export class WorkshopPanel {
 
   private sourceRow(entityId: string, title: string, kind: string): HTMLElement {
     const row = el("div", "ws-source");
-    const pick = button("", "ws-src-pick", `Ukazat ${title}`, () => this.act.focus(entityId));
+    const pick = button("", "ws-src-pick", `Show ${title}`, () => this.act.focus(entityId));
     pick.append(glyphCanvas(glyphForEntity(kind, title), "#4fd8ff", 32), el("span", "ws-src-title", title));
-    row.append(pick, button("x", "ws-src-x", `Odebrat ${title} z dilny`, () => this.act.removeSource(title)));
+    row.append(pick, button("x", "ws-src-x", `Remove ${title} from the workshop`, () => this.act.removeSource(title)));
     return row;
   }
 }

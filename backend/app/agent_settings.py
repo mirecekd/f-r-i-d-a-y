@@ -36,7 +36,7 @@ class SettingsMixin:
                 "t": "models",
                 "catalog": catalog_entries,
                 "pinned": {"agent_model": pinned_model("agent"), "chat_model": pinned_model("chat")},
-                **models_fields(pinned_model("chat")),
+                **models_fields(pinned_model("chat"), pinned_model("agent")),
             }
         )
 
@@ -54,10 +54,10 @@ class SettingsMixin:
         await self._changed(voice_active)
 
     async def set_thinking(self, msg: dict, voice_active: bool = False) -> None:
-        error = apply_thinking(msg)
+        error = apply_thinking(pinned_model("agent"), pinned_model("chat"), msg)
         if error:
             return await self.emit({"t": "error", "message": error})
-        await self._changed(voice_active)
+        await self._changed(voice_active and msg.get("role") != "agent")
 
     async def _changed(self, voice_active: bool) -> None:
         await self.send_models()

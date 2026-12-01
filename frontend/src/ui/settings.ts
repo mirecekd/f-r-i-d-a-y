@@ -13,9 +13,9 @@ export class Settings {
   constructor(net: Net, private gear: HTMLElement) {
     this.panel.id = "settings";
     this.panel.setAttribute("role", "dialog");
-    this.panel.setAttribute("aria-label", "Nastaveni");
+    this.panel.setAttribute("aria-label", "Settings");
     this.panel.setAttribute("aria-hidden", "true");
-    this.panel.append(el("div", "st-title", "Nastaveni"), this.body);
+    this.panel.append(el("div", "st-title", "Settings"), this.body);
     document.getElementById("hud")!.after(this.panel);
     this.section("Modely"); // first in the list; Models mounts into it
     this.buildDefaults();
@@ -45,9 +45,9 @@ export class Settings {
   }
 
   private buildDefaults(): void {
-    this.section("Nastroje a MCP").append(el("p", "st-note", "bude pribyvat: zapinani a vypinani nastroju"));
-    const about = this.section("O aplikaci");
-    const ver = el("p", "st-note", "Verze: ");
+    this.section("Tools and MCP").append(el("p", "st-note", "coming soon: turning tools on and off"));
+    const about = this.section("About");
+    const ver = el("p", "st-note", "Version: ");
     ver.append(this.version);
     about.append(ver);
   }

@@ -35,7 +35,7 @@ def test_stop_cancels_text_chat_turn(monkeypatch):
         ws.send_json({"t": "stop"})
         seen = drain(ws, lambda m: m["t"] == "notice")
         assert {"t": "stopped", "cancelled": ["chat"]} in seen
-        assert seen[-1] == {"t": "notice", "text": "Zastaveno"}
+        assert seen[-1] == {"t": "notice", "text": "Stopped"}
         assert blocked["cancelled"]
         ws.send_json({"t": "stop"})  # idle: still answers
         assert {"t": "stopped", "cancelled": []} in drain(ws, lambda m: m["t"] == "notice")

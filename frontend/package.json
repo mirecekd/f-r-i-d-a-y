@@ -8,8 +8,17 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test:shots": "node tests/shots.mjs",
+    "test:drag": "node --experimental-strip-types tests/drag_logic.mjs && rolldown tests/drag_mapper.mjs --file /tmp/friday-drag-mapper.mjs --platform node && node /tmp/friday-drag-mapper.mjs",
+    "test:mesh": "node --experimental-strip-types tests/mesh_logic.mjs && rolldown tests/mesh_build.mjs --dir /tmp/friday-mesh-build --platform node && node /tmp/friday-mesh-build/mesh_build.js",
+    "test:models": "node --experimental-strip-types tests/models_logic.mjs",
+    "test:openpage": "node --experimental-strip-types tests/openpage_logic.mjs",
+    "test:text": "node --experimental-strip-types tests/ui_text.mjs",
+    "test:deck": "node --experimental-strip-types tests/desk_logic.mjs && node --experimental-strip-types tests/deck_tree.mjs && node --experimental-strip-types tests/deck_scroll.mjs",
     "test:hud": "node --experimental-strip-types tests/hudstate_logic.mjs",
-    "test:gesture": "node --experimental-strip-types tests/gesture_logic.mjs && node --experimental-strip-types tests/gesture_logic2.mjs"
+    "test:browse": "node --experimental-strip-types tests/browsepanel_logic.mjs",
+    "test:gesture": "node --experimental-strip-types tests/gesture_logic.mjs && node --experimental-strip-types tests/gesture_logic2.mjs && node --experimental-strip-types tests/gesture_filter.mjs && node --experimental-strip-types tests/gesture_point.mjs && node --experimental-strip-types tests/gesture_pointer.mjs && node --experimental-strip-types tests/gesture_recorder.mjs && node --experimental-strip-types tests/gesture_lab.mjs && node --experimental-strip-types tests/gesture_pointing.mjs && node --experimental-strip-types tests/gesture_pose.mjs && node --experimental-strip-types tests/gesture_pair.mjs && node --experimental-strip-types tests/gesture_mapper.mjs && node --experimental-strip-types tests/gesture_pick.mjs && node --experimental-strip-types tests/gesture_replay.mjs && node --experimental-strip-types tests/probe_scenarios.mjs && node --experimental-strip-types tests/probe_payload.mjs && node --experimental-strip-types tests/gesture_probe_replay.mjs && node --experimental-strip-types tests/reticle_logic.mjs",
+    "test:reticle": "node tests/reticle_dom.mjs",
+    "test:deckhand": "node tests/deck_hand.mjs"
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.3.0",

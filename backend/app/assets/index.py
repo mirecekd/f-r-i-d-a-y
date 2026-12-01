@@ -35,8 +35,11 @@ class Asset:
 
 @lru_cache(maxsize=1)
 def load_index() -> dict[str, Asset]:
-    rows = json.loads(INDEX_FILE.read_text(encoding="utf-8"))
-    return {r["id"]: Asset(**{**r, "tags": tuple(r["tags"])}) for r in rows}
+    try:
+        rows = json.loads(INDEX_FILE.read_text(encoding="utf-8"))
+        return {r["id"]: Asset(**{**r, "tags": tuple(r["tags"])}) for r in rows}
+    except (OSError, ValueError, KeyError, TypeError) as e:  # the index ships with the package: fail loudly and clearly
+        raise RuntimeError(f"asset index {INDEX_FILE.name} is unreadable: {type(e).__name__}: {e}") from e
 
 
 def get(asset_id: object) -> Asset | None:

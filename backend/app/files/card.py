@@ -33,13 +33,16 @@ def ready_payload(meta: dict[str, Any]) -> dict[str, Any]:
 def entity_args(meta: dict[str, Any]) -> dict[str, Any]:
     """add_entity arguments of a stored file (shared by file_to_scene, upload auto-placement and deck_place)."""
     pages = meta["meta"].get("pages")
-    return {
+    args = {
         "ref_type": "file",
         "ref_id": meta["id"],
         "shape": shape_of_file(meta["kind"]),
         "title": meta["name"],
         "subtitle": f"{meta['kind']}" + (f", {pages} pages" if pages else ""),
     }
+    if meta.get("preview_done"):
+        args["thumb"] = f"/api/previews/{meta['id']}.png"
+    return args
 
 
 def card_data(meta: dict[str, Any], text: str) -> dict[str, Any]:

@@ -51,17 +51,17 @@ check((await page.locator(".ws-panel:not([hidden])").count()) === 0, "panel hidd
 // W with nothing selected and no workshop known: create a new one
 await page.keyboard.press("w");
 check((await sent("workshop_new")).length === 1, "W sends workshop_new");
-// deck: Nova dilna button and workshop tile
+// deck: New workshop button and workshop tile
 await page.keyboard.press("d");
 await page.waitForSelector(".dk-panel:not([hidden])");
 await clear();
 await click(".dk-newshop");
-check((await sent("workshop_new")).length === 1, "Nova dilna button sends workshop_new");
+check((await sent("workshop_new")).length === 1, "New workshop button sends workshop_new");
 await emit({ t: "deck", items: [{ id: "w1", type: "workshop", title: "Zidle", created_at: 1, updated_at: 1, pinned: false, tags: [], parent_ids: [] }], total: 1, stats: { by_type: { workshop: 1 } } });
-check((await page.locator(".dk-place").textContent()) === "Otevrit dilnu", "workshop tile shows Otevrit dilnu");
+check((await page.locator(".dk-place").textContent()) === "Open workshop", "workshop tile shows Open workshop");
 await clear();
 await click(".dk-place");
-check((await sent("workshop_open")).some((m) => m.id === "w1"), "Otevrit dilnu sends workshop_open");
+check((await sent("workshop_open")).some((m) => m.id === "w1"), "Open workshop sends workshop_open");
 check((await sent("deck_place")).length === 0, "no deck_place for a workshop tile");
 
 // enter
@@ -104,10 +104,10 @@ await click(".ws-undo"); await click(".ws-redo");
 check((await sent("workshop_undo")).some((m) => m.id === "w1") && (await sent("workshop_redo")).some((m) => m.id === "w1"), "undo and redo messages");
 await fill(".ws-ask-input", "Udelej ji vyssi");
 await page.press(".ws-ask-input", "Enter");
-check((await sent("chat")).some((m) => m.text === "Udelej ji vyssi"), "Zeptat se sends chat");
+check((await sent("chat")).some((m) => m.text === "Udelej ji vyssi"), "Ask sends chat");
 await click(".ws-src-x");
-check((await sent("chat")).some((m) => m.text === "Odeber zdroj zidle.png z dilny"), "x on a source asks the model to remove it");
-check(await page.evaluate(() => document.body.classList.contains("ws-open")), "body marked ws-open (hides the desk-only Zavrit of the entity bar)");
+check((await sent("chat")).some((m) => m.text === "Remove the source zidle.png from the workshop"), "x on a source asks the model to remove it");
+check(await page.evaluate(() => document.body.classList.contains("ws-open")), "body marked ws-open (hides the desk-only Close of the entity bar)");
 await click(".ws-src-pick");
 check(await page.evaluate(() => window.__ws.calls.focused[0] === "e1"), "clicking a source focuses its entity");
 
@@ -135,7 +135,7 @@ await clear();
 const box = await page.locator(".dk-thumb").boundingBox();
 await page.mouse.move(box.x + 10, box.y + 10); await page.mouse.down(); await page.mouse.move(box.x + 30, box.y + 30);
 await page.mouse.move(5, 790); await page.mouse.up();
-check((await sent("chat")).some((m) => m.text === "Pridej do dilny mapa.png (it9)"), "tile dropped on the canvas asks the model to add it");
+check((await sent("chat")).some((m) => m.text === "Add mapa.png (it9) to the workshop"), "tile dropped on the canvas asks the model to add it");
 check((await sent("deck_place")).length === 0, "no deck_place while a workshop is open");
 await page.keyboard.press("Escape");
 
@@ -154,7 +154,7 @@ await emit({ t: "workshop", op: "leave", id: "w1", camera: { pos: [0, 1.2, 9], l
 check((await page.locator(".ws-panel:not([hidden])").count()) === 0, "leave closes the panel");
 check(JSON.stringify((await glides()).at(-1)) === JSON.stringify({ pos: [0, 1.2, 9], look: [0, 0, 0] }), "leave asks the camera to glide back");
 await emit({ t: "workshop", op: "enter", id: "w2", title: "Prazdna", camera: { pos: [0, 3, 810], look: [0, 1, 800] }, params: [], sources: [], notes: [] });
-check((await page.locator(".ws-hint").textContent()) === "Hod sem obrazek nebo soubor z Decku a rekni, co mam postavit.", "hint on an empty workshop");
+check((await page.locator(".ws-hint").textContent()) === "Drop an image or a Deck file here and tell me what to build.", "hint on an empty workshop");
 await clear();
 await page.keyboard.press("w"); // leave
 await emit({ t: "workshop", op: "leave", id: "w2" });

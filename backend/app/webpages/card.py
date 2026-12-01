@@ -15,7 +15,7 @@ def entity_args(meta: dict[str, Any]) -> dict[str, Any]:
 
 
 def card_data(meta: dict[str, Any], text: str) -> dict[str, Any]:
-    """`file_card` data of a page; `source_url` makes the card show [Otevrit original] instead of a download button.
+    """`file_card` data of a page; `source_url` makes the card show [Open the original] instead of a download button.
     Everything here is untrusted page text: the browser puts it in with textContent only."""
     when = time.strftime("%Y-%m-%d %H:%M", time.localtime(meta["fetched_at"]))
     shown = {"host": meta["host"], "fetched": when, "fetches": meta["fetch_count"], "lang": meta["lang"],

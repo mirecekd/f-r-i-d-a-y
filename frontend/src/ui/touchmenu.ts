@@ -28,7 +28,7 @@ export function wireTouchMenu(
       { label: "Zoom to", run: () => frame([id]) },
       { label: "Hide", run: () => player.apply([{ op: "set", id, props: { visible: false } }]) },
       { label: "Delete", run: () => player.apply([{ op: "del", id }]) },
-      { label: "Ask Friday", run: () => send({ t: "chat", text: `Rekni mi neco o objektu ${label === id ? id : `${id} (${label})`}` }) },
+      { label: "Ask Friday", run: () => send({ t: "chat", text: `Tell me about the object ${label === id ? id : `${id} (${label})`}` }) },
     ]);
   };
   return entities;

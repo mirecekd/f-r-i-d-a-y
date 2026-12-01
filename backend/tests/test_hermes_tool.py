@@ -40,7 +40,7 @@ def test_ask_hermes_request_shape_and_result(monkeypatch):
     sent = json.loads(req.content)
     assert sent["model"] == "hermes-agent"
     assert sent["messages"][0]["content"].endswith("Kolik je 2+2?")
-    assert "tabletu" in sent["messages"][0]["content"]
+    assert "tablet" in sent["messages"][0]["content"]
 
 
 def test_ask_hermes_errors_become_payloads(monkeypatch):

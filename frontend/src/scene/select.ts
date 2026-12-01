@@ -26,6 +26,17 @@ export class Selection {
   onMenu: (id: string, x: number, y: number) => void = () => {};
 
   private camera: THREE.Camera | null = null;
+  private canvas: HTMLElement | null = null;
+  /** Set by the object drag once it started: the tap or long press that ends the same press must not change the selection again. */
+  ignoreTap = false;
+
+  /** Object under client pixel coordinates (the same raycast as a tap), or undefined. */
+  pickClient(x: number, y: number): string | undefined {
+    if (!this.camera || !this.canvas) return undefined;
+    const r = this.canvas.getBoundingClientRect();
+    this.ray.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), this.camera);
+    return this.hitId();
+  }
 
   /** Object under a normalised screen point (0..1, y down), or undefined. Used by hand gestures. */
   pickAt(nx: number, ny: number): string | undefined {
@@ -36,19 +47,20 @@ export class Selection {
 
   attach(canvas: HTMLElement, camera: THREE.Camera): void {
     this.camera = camera;
-    const pick = (x: number, y: number): string | undefined => {
-      const r = canvas.getBoundingClientRect();
-      this.ray.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), camera);
-      return this.hitId();
-    };
+    this.canvas = canvas;
+    const pick = (x: number, y: number): string | undefined => this.pickClient(x, y);
     attachGestures(canvas, {
-      tap: (x, y, shift) => this.click(pick(x, y), shift),
+      tap: (x, y, shift) => {
+        if (!this.ignoreTap) this.click(pick(x, y), shift);
+      },
       doubleTap: (x, y) => {
+        if (this.ignoreTap) return;
         const id = pick(x, y);
         if (id) this.choose([id]);
         this.onFrame(id);
       },
       longPress: (x, y) => {
+        if (this.ignoreTap) return;
         const id = pick(x, y);
         if (!id) return;
         this.choose([id]);
@@ -108,7 +120,7 @@ export class Selection {
     this.choose(next);
   }
 
-  private choose(next: string[]): void {
+  choose(next: string[]): void {
     this.set(next);
     this.onChange(next);
   }

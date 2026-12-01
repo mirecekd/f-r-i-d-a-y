@@ -18,7 +18,7 @@ const typing = (e: Event): boolean => /^(INPUT|TEXTAREA|SELECT)$/.test((e.target
 /**
  * Zoom by drawing: a freehand outline on the screen zooms the 3D view to what it encloses.
  * Active with the dock magnifier (or Z), or momentarily with Shift+drag. Alt/Ctrl on release selects instead.
- * Keeps a view history (button ZPET or Backspace) and a home view (double tap on empty space, Home key).
+ * Keeps a view history (button BACK or Backspace) and a home view (double tap on empty space, Home key).
  */
 export class ZoomBox {
   private draw = new ZoomDraw();
@@ -37,23 +37,23 @@ export class ZoomBox {
     const canvas = stage.renderer.domElement;
     this.btn.id = "zoombtn";
     this.btn.type = "button";
-    this.btn.title = "Zoom kresbou (Z)";
-    this.btn.setAttribute("aria-label", "Zoom kresbou");
+    this.btn.title = "Draw to zoom (Z)";
+    this.btn.setAttribute("aria-label", "Draw to zoom");
     this.btn.setAttribute("aria-pressed", "false");
     this.btn.append(icon(26, GLASS_PATHS, [10.5, 10.5, 6.5]));
     this.btn.onclick = () => this.setOn(!this.on);
     this.back.id = "zoomback";
     this.back.type = "button";
-    this.back.title = "Zpet (Backspace)";
-    this.back.setAttribute("aria-label", "Zpet");
+    this.back.title = "Back (Backspace)";
+    this.back.setAttribute("aria-label", "Back");
     const label = document.createElement("span");
-    label.textContent = "ZPET";
+    label.textContent = "BACK";
     this.back.append(icon(22, BACK_PATHS), label);
     this.back.hidden = true;
     this.back.onclick = () => this.pop();
     this.hint.id = "zoombox-hint";
     this.hint.hidden = true;
-    this.hint.textContent = "ZOOM: OBKRESLI OBLAST";
+    this.hint.textContent = "ZOOM: DRAW AN AREA";
     document.getElementById("dock")?.append(this.btn, this.back);
     document.body.appendChild(this.hint);
 

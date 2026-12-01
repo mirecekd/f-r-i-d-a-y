@@ -49,7 +49,7 @@ def test_models_message_and_set_thinking(client):
         assert next_of(ws, "models")["thinking"] == "low"
         ws.send_json({"t": "set_thinking", "level": "extreme"})
         assert "unknown level" in next_of(ws, "error")["message"]
-    assert prefs.thinking() == "low"
+    assert prefs.thinking_for(session.live_model()) == "low"  # the old form without a role now stores per pinned model
 
 
 def test_set_thinking_during_voice_session_emits_notice():

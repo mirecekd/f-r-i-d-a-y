@@ -3,6 +3,7 @@
 
 from app.scene_demo_entities import entity_demo
 from app.scene_demo_gltf import tetrahedron_data_uri
+from app.scene_demo_mesh import tetrahedron_stl_uri
 
 
 def _robot() -> list[dict]:
@@ -79,6 +80,7 @@ def _shapes() -> list[dict]:
         {"id": "s-img", "kind": "image", "pos": [6, 5, -12], "w": 3, "h": 1.6, "url": "data:image/svg+xml;utf8," +
             "<svg xmlns='http://www.w3.org/2000/svg' width='300' height='160'><rect width='300' height='160' fill='%23062033'/><circle cx='80' cy='80' r='50' fill='%234fd8ff'/><rect x='150' y='40' width='110' height='80' fill='%23ff9a3d'/></svg>"},
         {"id": "s-gltf", "kind": "gltf", "pos": [11, 0, 9], "url": tetrahedron_data_uri(), "fit": 1.6, "color": "#ffffff", "anim": {"type": "spin", "speed": 0.7}},
+        {"id": "s-mesh", "kind": "mesh", "pos": [14, 0, 9], "url": tetrahedron_stl_uri(), "format": "stl", "fit": 1.6, "anim": {"type": "spin", "speed": 0.7}},
         {"id": "s-title", "kind": "text", "pos": [0, 8, -6], "text": "FRIDAY scene DSL v1", "size": 0.8, "color": "#8fe8ff"},
     ]
 

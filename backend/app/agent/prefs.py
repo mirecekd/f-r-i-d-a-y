@@ -2,7 +2,8 @@
 """Pinned preferences, persisted as JSON under FRIDAY_DATA_DIR (default /srv/data).
 
 Keys: agent_model, chat_model (model ids), language (BCP-47 code), voice ({model id: prebuilt voice id}),
-thinking (minimal|low|medium|high|max).
+thinking (minimal|low|medium|high|max; the fallback for models without their own level),
+thinking_by_model ({model id: level}), plan_model (vision model for floor plans, or `agent`).
 """
 
 import json
@@ -88,3 +89,23 @@ def save_thinking(level: str) -> None:
     current = _read()
     current["thinking"] = level
     _write(current)
+
+
+def thinking_for(model: str) -> str | None:
+    """The thinking level pinned for `model`, or None."""
+    levels = _read().get("thinking_by_model")
+    value = levels.get(model) if isinstance(levels, dict) else None
+    return value if isinstance(value, str) else None
+
+
+def save_thinking_for(model: str, level: str) -> None:
+    current = _read()
+    levels = current.get("thinking_by_model")
+    current["thinking_by_model"] = {**(levels if isinstance(levels, dict) else {}), model: level}
+    _write(current)
+
+
+def plan_model() -> str | None:
+    """The pinned plan model id (or `agent`), or None."""
+    value = _read().get("plan_model")
+    return value if isinstance(value, str) and value.strip() else None

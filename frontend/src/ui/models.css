@@ -16,3 +16,9 @@
 .mp-opt:focus-visible, .mp-btn:focus-visible { outline: 2px solid var(--c); outline-offset: 1px; }
 @media (max-width: 700px) { .mp-wrap { flex-direction: column; } header { flex-wrap: wrap; } }
 .mp-cap { display: inline-block; margin-left: 6px; padding: 0 5px; font-size: 10px; line-height: 16px; border: 1px solid rgba(79,216,255,.4); border-radius: 4px; color: rgba(207,239,255,.75); vertical-align: middle; }
+.mg-grid { display: flex; flex-direction: column; gap: 10px; pointer-events: auto; }
+.mg-row { display: grid; grid-template-columns: 64px minmax(150px, 1fr) minmax(150px, 1fr); gap: 10px; align-items: center; }
+.mg-label { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
+.mg-row .mp-btn { width: 100%; max-width: none; }
+.mg-note { margin: 6px 0 0; }
+@media (max-width: 700px) { .mg-row { grid-template-columns: 1fr; gap: 6px; } }

@@ -13,7 +13,7 @@ export interface BarActions {
 
 const BLOCKING_LAYERS = ".dk-panel:not([hidden]), .cf-back, #ctxmenu:not([hidden])";
 
-/** Floating [Zavrit x] [Otevrit] [Spojit] [Zeptat se] bar that follows the single selected entity; also the Delete / Esc / Enter keys. */
+/** Floating [Close x] [Open] [Link] [Ask] bar that follows the single selected entity; also the Delete / Esc / Enter keys. */
 export class EntityBar {
   private bar = document.createElement("div");
   private box = new THREE.Box3();
@@ -28,11 +28,11 @@ export class EntityBar {
     this.bar.className = "eb-bar";
     this.bar.hidden = true;
     this.bar.setAttribute("role", "toolbar");
-    this.bar.setAttribute("aria-label", "Akce s polozkou");
-    this.button("Zavrit x", "eb-close", "Odebrat z plochy (zustane v Decku)", () => this.remove());
-    this.button("Otevrit", "", "Otevrit kartu polozky", () => this.run((id) => this.actions.open(id)));
-    this.button("Spojit", "", "Spojit s dalsi polozkou", () => this.run((id) => this.actions.startLink(id)));
-    this.button("Zeptat se", "", "Zeptat se na polozku", () => this.run((id) => this.ask(`Co je to za soubor ${this.titleOf(id)}?`)));
+    this.bar.setAttribute("aria-label", "Item actions");
+    this.button("Close x", "eb-close", "Remove from the desk (stays in the Deck)", () => this.remove());
+    this.button("Open", "", "Open the item card", () => this.run((id) => this.actions.open(id)));
+    this.button("Link", "", "Link to another item", () => this.run((id) => this.actions.startLink(id)));
+    this.button("Ask", "", "Ask about the item", () => this.run((id) => this.ask(`What is the file ${this.titleOf(id)}?`)));
     document.body.append(this.bar);
     addEventListener("keydown", (e) => this.onKey(e), true);
   }

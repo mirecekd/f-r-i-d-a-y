@@ -76,5 +76,5 @@ assert.deepEqual(toggleMessage(s, null, null), { t: "workshop_leave" });
 assert.deepEqual(toggleMessage(EMPTY_STATE, "w9", "w1"), { t: "workshop_open", id: "w9" });
 assert.deepEqual(toggleMessage(EMPTY_STATE, null, "w1"), { t: "workshop_open", id: "w1" });
 assert.deepEqual(toggleMessage(EMPTY_STATE, null, null), { t: "workshop_new" });
-assert.equal(dropChatText("a.png", "id1"), "Pridej do dilny a.png (id1)"); assert.equal(removeSourceText("a.png"), "Odeber zdroj a.png z dilny");
+assert.equal(dropChatText("a.png", "id1"), "Add a.png (id1) to the workshop"); assert.equal(removeSourceText("a.png"), "Remove the source a.png from the workshop");
 console.log("workshop_logic: all ok");

@@ -80,11 +80,23 @@ def save(url: str, fetched_bytes: int, content_type: str, extracted: dict[str, A
     stamp = int(time.time())
     host = norm.split("/")[2]
     meta = {
-        "id": page_id, "url": norm, "host": host, "title": extracted["title"] or host, "canonical": extracted["canonical"],
-        "site": extracted["site"], "author": extracted["author"], "published": extracted["published"],
-        "description": extracted["description"], "lang": extracted["lang"], "outline": extracted["outline"],
-        "truncated": extracted["truncated"], "chars": extracted["chars"], "bytes": fetched_bytes,
-        "content_type": content_type, "fetched_at": stamp, "first_fetched_at": old.get("first_fetched_at", stamp),
+        "id": page_id,
+        "url": norm,
+        "host": host,
+        "title": extracted["title"] or host,
+        "canonical": extracted["canonical"],
+        "site": extracted["site"],
+        "author": extracted["author"],
+        "published": extracted["published"],
+        "description": extracted["description"],
+        "lang": extracted["lang"],
+        "outline": extracted["outline"],
+        "truncated": extracted["truncated"],
+        "chars": extracted["chars"],
+        "bytes": fetched_bytes,
+        "content_type": content_type,
+        "fetched_at": stamp,
+        "first_fetched_at": old.get("first_fetched_at", stamp),
         "fetch_count": int(old.get("fetch_count", 0)) + 1,
     }
     _write(folder / "text.txt", extracted["text"])
@@ -103,10 +115,22 @@ def _register(meta: dict[str, Any], text: str) -> None:
     """The deck must not break a save: failures are logged. A title the user renamed is kept by `register`."""
     try:
         registry.register(
-            "web", meta["id"], meta["title"], meta["host"], size=meta["bytes"], source="tool",
-            text=" ".join([meta["description"], text])[:DECK_TEXT_CHARS], created_at=meta["first_fetched_at"],
-            meta={"url": meta["url"], "fetched_at": meta["fetched_at"], "bytes": meta["bytes"], "lang": meta["lang"],
-                  "fetch_count": meta["fetch_count"]})
+            "web",
+            meta["id"],
+            meta["title"],
+            meta["host"],
+            size=meta["bytes"],
+            source="tool",
+            text=" ".join([meta["description"], text])[:DECK_TEXT_CHARS],
+            created_at=meta["first_fetched_at"],
+            meta={
+                "url": meta["url"],
+                "fetched_at": meta["fetched_at"],
+                "bytes": meta["bytes"],
+                "lang": meta["lang"],
+                "fetch_count": meta["fetch_count"],
+            },
+        )
     except Exception as e:
         log.warning("deck registration of %s failed: %s: %s", meta["id"], type(e).__name__, e)
 
@@ -114,5 +138,9 @@ def _register(meta: dict[str, Any], text: str) -> None:
 def delete(page_id: str) -> bool:
     if not ID_RE.match(page_id) or not (web_dir() / page_id).is_dir():
         return False
-    shutil.rmtree(web_dir() / page_id, ignore_errors=True)
+    try:
+        shutil.rmtree(web_dir() / page_id)
+    except OSError as e:
+        log.warning("deleting web page %s failed: %s: %s", page_id, type(e).__name__, e)
+        return False
     return True

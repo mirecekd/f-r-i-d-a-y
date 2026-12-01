@@ -27,6 +27,10 @@ def delete_stored(type_: str, ref_id: str) -> bool:
             for path in folder.glob(f"{ref_id}*") if ref_id.isalnum() else []:
                 path.unlink(missing_ok=True)
                 removed = True
+            if type_ == "file":
+                from app.deck import chunks
+
+                chunks.drop_file(ref_id)
             return removed
     except (OSError, ValueError) as e:
         log.warning("deck: cannot delete stored %s %s: %s", type_, ref_id, e)

@@ -134,7 +134,7 @@ async def test_packs(env):
     assert "error" in await call(reg, "pack_generate", pack="nope")
     register_pack("demo", lambda spec: [{"id": "x", "kind": "box"}])
     assert (await call(reg, "pack_generate", pack="demo", dry_run=True))["parts"][0]["id"] == "x"
-    assert {"building", "demo"} <= set((await call(reg, "pack_list"))["packs"])
+    assert "building" not in (await call(reg, "pack_list"))["packs"]  # offered only with FRIDAY_HOUSE_TOOLS=1
 
 
 @sync

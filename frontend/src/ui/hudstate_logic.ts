@@ -1,16 +1,16 @@
 // frontend/src/ui/hudstate_logic.ts
-// Pure logic of the task-state line: tool name -> category -> Czech label, and the show / hide timing.
+// Pure logic of the task-state line: tool name -> category -> English label, and the show / hide timing.
 
 export type Category = "search" | "memory" | "files" | "images" | "building" | "tool" | "work";
 
 export const LABELS: Record<Category, string> = {
-  search: "Hledam",
-  memory: "Vzpominam",
-  files: "Pracuji se soubory",
-  images: "Divam se na obrazky",
-  building: "Stavim",
-  tool: "Volam nastroj",
-  work: "Pracuji",
+  search: "Searching",
+  memory: "Remembering",
+  files: "Handling files",
+  images: "Looking at images",
+  building: "Building",
+  tool: "Calling a tool",
+  work: "Working",
 };
 
 export const MIN_SHOW_MS = 600; // a label stays at least this long, so bursts of fast tools do not flicker

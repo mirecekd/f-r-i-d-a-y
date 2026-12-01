@@ -1,5 +1,5 @@
 # backend/app/imaging/gemini_image.py
-"""Call a Gemini image model (images in, one image out); model choice with fallback, 90 s timeout, readable errors."""
+"""Call a Gemini image model (zero or more images in, one image out); model choice with fallback, 90 s timeout, readable errors."""
 
 import asyncio
 import logging
@@ -80,16 +80,18 @@ def extract_image(resp: Any) -> tuple[bytes, str]:
     raise ImagingError(f"the model returned no image{detail}")
 
 
-async def _call(client: Any, model: str, images: list[tuple[bytes, str]], prompt: str) -> Any:
+async def _call(client: Any, model: str, images: list[tuple[bytes, str]], prompt: str, aspect: str | None) -> Any:
     parts: list[Any] = [types.Part.from_bytes(data=d, mime_type=m) for d, m in images] + [types.Part(text=prompt)]
-    config = types.GenerateContentConfig(response_modalities=["IMAGE", "TEXT"])
+    config = types.GenerateContentConfig(response_modalities=["IMAGE", "TEXT"],
+                                         image_config=types.ImageConfig(aspect_ratio=aspect) if aspect else None)
     return await client.aio.models.generate_content(model=model, contents=parts, config=config)
 
 
 async def generate_image(
-    images: list[tuple[bytes, str]], prompt: str, model: str | None = None
+    images: list[tuple[bytes, str]], prompt: str, model: str | None = None, aspect: str | None = None
 ) -> tuple[str, bytes, str]:
-    """Returns (model used, image bytes, mime). The images go to Gemini image models only, nowhere else."""
+    """Returns (model used, image bytes, mime). `images` may be empty (text to image); `aspect` like "16:9" goes into the
+    image config. The images go to Gemini image models only, nowhere else."""
     global _chosen
     key = os.getenv("GEMINI_API_KEY")
     if not key:
@@ -98,7 +100,7 @@ async def generate_image(
     last = "no image model is available"
     for name in await candidates(client, model):
         try:
-            resp = await asyncio.wait_for(_call(client, name, images, prompt), TIMEOUT_S)
+            resp = await asyncio.wait_for(_call(client, name, images, prompt, aspect), TIMEOUT_S)
         except TimeoutError as e:
             raise ImagingError(f"the image model did not answer within {TIMEOUT_S} s") from e
         except errors.APIError as e:

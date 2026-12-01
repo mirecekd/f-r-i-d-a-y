@@ -11,8 +11,8 @@ assert.equal(parseCredits([{ ...ok, source_page: "javascript:alert(1)" }])[0].so
 assert.equal(parseCredits([{ ...ok, source_page: "http://insecure.example/x" }])[0].source_page, "");
 assert.equal(parseCredits([{ ...ok, name: "x".repeat(900) }])[0].name.length, 200);
 assert.equal(parseCredits(Array.from({ length: 900 }, () => ok)).length, 500);
-assert.equal(summaryLabel(0), "Zatim zadne");
+assert.equal(summaryLabel(0), "None yet");
 assert.equal(summaryLabel(1), "1 model");
-assert.equal(summaryLabel(3), "3 modely");
-assert.equal(summaryLabel(7), "7 modelu");
+assert.equal(summaryLabel(3), "3 models");
+assert.equal(summaryLabel(7), "7 models");
 console.log("credits_logic ok");

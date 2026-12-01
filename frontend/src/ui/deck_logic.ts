@@ -17,7 +17,7 @@ export interface DeckItem {
 }
 
 export type SortMode = "newest" | "pinned" | "name";
-export const SORT_LABELS: Record<SortMode, string> = { newest: "Nejnovejsi", pinned: "Pripnute prvni", name: "Nazev" };
+export const SORT_LABELS: Record<SortMode, string> = { newest: "Newest", pinned: "Pinned first", name: "Name" };
 
 /** Seconds since the epoch from either a number (s or ms) or an ISO string; 0 when unknown. */
 export function toSeconds(v: number | string | undefined): number {
@@ -26,25 +26,23 @@ export function toSeconds(v: number | string | undefined): number {
   return Number.isFinite(ms) ? ms / 1000 : 0;
 }
 
-const PLURAL = (n: number, one: string, few: string, many: string): string => (n === 1 ? one : n >= 2 && n <= 4 ? few : many);
-
-/** Czech relative time: 'pred chvili', 'pred 5 min', 'pred 3 hod', 'pred 2 dny', then a date. */
+/** Relative time: 'just now', '5 min ago', '3 h ago', '2 days ago', then a date. */
 export function relativeTime(then: number | string | undefined, nowSeconds: number): string {
   const t = toSeconds(then);
   if (!t) return "";
   const d = Math.max(0, nowSeconds - t);
-  if (d < 60) return "pred chvili";
-  if (d < 3600) return `pred ${Math.floor(d / 60)} min`;
-  if (d < 86400) return `pred ${Math.floor(d / 3600)} hod`;
+  if (d < 60) return "just now";
+  if (d < 3600) return `${Math.floor(d / 60)} min ago`;
+  if (d < 86400) return `${Math.floor(d / 3600)} h ago`;
   const days = Math.floor(d / 86400);
-  if (days < 14) return `pred ${days} ${PLURAL(days, "dnem", "dny", "dny")}`;
+  if (days < 14) return `${days} ${days === 1 ? "day" : "days"} ago`;
   return new Date(t * 1000).toISOString().slice(0, 10);
 }
 
 /** Text of the provenance line, or '' when the item has no parents. */
 export function provenance(item: Pick<DeckItem, "parent_ids">): string {
   const n = item.parent_ids.length;
-  return n ? `vznikl z: ${n} polozek` : "";
+  return n ? `made from ${n} ${n === 1 ? "item" : "items"}` : "";
 }
 
 /** Items matching the type (empty = all) and every word of the query in title, subtitle or tags. */

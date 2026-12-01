@@ -9,6 +9,7 @@ from app.deck import desk, notify, query, registry
 from app.deck.items import TYPES, DeckError
 from app.deck.opener import Opener
 from app.deck.place import place_item
+from app.files.preview.backfill import ensure_started as ensure_previews
 from app.files.service import FileService
 from app.model3d.session import ModelSession
 from app.tools_friday.ctx import Ctx
@@ -104,6 +105,7 @@ class DeckSession:
         q = msg.get("q") if isinstance(msg.get("q"), str) else None
         raw_offset = msg.get("offset")
         offset = max(0, raw_offset) if isinstance(raw_offset, int) else 0
+        ensure_previews()
         items = query.list_items(type_, q, None, None, PAGE, offset)
         return {"t": "deck", "items": items, "total": query.count_items(type_, q), "offset": offset,
                 "q": q or "", "type": type_, "stats": query.stats()}

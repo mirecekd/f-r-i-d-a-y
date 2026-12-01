@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { Kind } from "../types";
 import { num } from "./util";
+import { showFailure } from "./fallback_box";
 
 const loader = new GLTFLoader();
 
@@ -48,7 +49,7 @@ export const GLTF: Kind = {
         holder.add(gltf.scene);
       },
       undefined,
-      () => console.warn("gltf load failed", o.id),
+      () => showFailure(holder, null, num(o.fit, 2), `gltf load failed for ${o.id}`),
     );
     return holder;
   },

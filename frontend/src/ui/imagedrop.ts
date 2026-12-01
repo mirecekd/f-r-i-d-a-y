@@ -13,7 +13,7 @@ export class ImageDrop {
 
   constructor(private net: Net, private chat: Chat) {
     this.overlay.id = "dropveil";
-    this.overlay.textContent = "Pust soubor";
+    this.overlay.textContent = "Drop the file";
     document.body.append(this.overlay);
     fileCardActions.chat = (text) => {
       chat.message("user", text);
@@ -68,18 +68,18 @@ export class ImageDrop {
     const bad = validate(file);
     if (bad) return this.chat.message("error", bad);
     const thumb = URL.createObjectURL(file);
-    this.chat.imageStart({ k: "img", id, name: file.name || "obrazek", state: "sending" }, thumb);
+    this.chat.imageStart({ k: "img", id, name: file.name || "image", state: "sending" }, thumb);
     try {
       const prep = await prepare(file);
       const data_b64 = await toBase64(prep.blob);
       if (!this.net.send({ t: "image_upload", id, name: prep.name, mime: prep.mime, data_b64 })) {
-        return this.chat.images.update(id, { state: "failed", error: "Neni spojeni se serverem." });
+        return this.chat.images.update(id, { state: "failed", error: "Not connected to the server." });
       }
       if (prep.downscaled) {
-        this.chat.message("assistant", "Velka fotka byla zmensena na 2400 px a znovu zakodovana; polohova data (GPS) a dalsi EXIF se tim ztratily.");
+        this.chat.message("assistant", "The large photo was downscaled to 2400 px and re-encoded; location data (GPS) and other EXIF data were lost.");
       }
     } catch (e) {
-      return this.chat.images.update(id, { state: "failed", error: `Obrazek nelze zpracovat: ${(e as Error).message}` });
+      return this.chat.images.update(id, { state: "failed", error: `The image cannot be processed: ${(e as Error).message}` });
     }
     this.chat.images.update(id, { state: "sending" });
   }
@@ -90,14 +90,14 @@ export class ImageDrop {
     this.chat.open();
     const bad = validateFile(file);
     if (bad) return this.chat.message("error", bad);
-    this.chat.fileStart({ k: "img", id, name: file.name || "soubor", state: "sending", file: { kind: "file", size: file.size } });
+    this.chat.fileStart({ k: "img", id, name: file.name || "file", state: "sending", file: { kind: "file", size: file.size } });
     try {
       const data_b64 = await toBase64(file);
-      if (!this.net.send({ t: "file_upload", id, name: file.name || "soubor", mime: file.type, data_b64 })) {
-        this.chat.images.update(id, { state: "failed", error: "Neni spojeni se serverem." });
+      if (!this.net.send({ t: "file_upload", id, name: file.name || "file", mime: file.type, data_b64 })) {
+        this.chat.images.update(id, { state: "failed", error: "Not connected to the server." });
       }
     } catch (e) {
-      this.chat.images.update(id, { state: "failed", error: `Soubor nelze precist: ${(e as Error).message}` });
+      this.chat.images.update(id, { state: "failed", error: `The file cannot be read: ${(e as Error).message}` });
     }
   }
 

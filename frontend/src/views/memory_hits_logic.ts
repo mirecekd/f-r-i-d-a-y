@@ -29,17 +29,17 @@ export function truncate(text: string, max = LABEL_MAX): string {
   return chars.length > max ? chars.slice(0, max - 1).join("") + "\u2026" : text;
 }
 
-/** Czech relative time without diacritics: "pred 2 h", "vcera", "12. 11." (with the year when it is not the current one). */
+/** Relative time: "2 h ago", "yesterday", "12. 11." (with the year when it is not the current one). */
 export function relTime(ts: number, now: number = Date.now()): string {
   if (!(ts > 0)) return "";
   const diff = now - ts;
-  if (diff < 0 || diff < 60e3) return "prave ted";
-  if (diff < 3600e3) return `pred ${Math.floor(diff / 60e3)} min`;
-  if (diff < 86400e3) return `pred ${Math.floor(diff / 3600e3)} h`;
+  if (diff < 0 || diff < 60e3) return "just now";
+  if (diff < 3600e3) return `${Math.floor(diff / 60e3)} min ago`;
+  if (diff < 86400e3) return `${Math.floor(diff / 3600e3)} h ago`;
   const day = (t: number) => { const d = new Date(t); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
   const days = Math.round((day(now) - day(ts)) / 86400e3);
-  if (days <= 1) return "vcera";
-  if (days < 7) return `pred ${days} dny`;
+  if (days <= 1) return "yesterday";
+  if (days < 7) return `${days} days ago`;
   const d = new Date(ts);
   const date = `${d.getDate()}. ${d.getMonth() + 1}.`;
   return d.getFullYear() === new Date(now).getFullYear() ? date : `${date} ${d.getFullYear()}`;
@@ -92,7 +92,7 @@ export function orbLevel(base: number, hasHighlight: boolean, highlighted: boole
   return Math.min(base, HL_DIM);
 }
 
-/** "nic nenalezeno" / "1 vysledek" / "3 vysledky" / "12 vysledku". */
+/** "nothing found" / "1 result" / "12 results". */
 export function countText(n: number): string {
-  return n <= 0 ? "nic nenalezeno" : n === 1 ? "1 vysledek" : n < 5 ? `${n} vysledky` : `${n} vysledku`;
+  return n <= 0 ? "nothing found" : n === 1 ? "1 result" : `${n} results`;
 }

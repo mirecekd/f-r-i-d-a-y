@@ -4,9 +4,9 @@ import { el } from "../views/dom";
 import { parseCredits, summaryLabel } from "./credits_logic";
 import "./credits.css";
 
-/** Collapsible list "Zdroje modelu" in the settings panel: author and licence of every catalog model placed in the scene. */
+/** Collapsible list "Model credits" in the settings panel: author and licence of every catalog model placed in the scene. */
 export class AssetCredits {
-  private toggle = el("button", "cr-toggle", "Zdroje modelu: zatim zadne");
+  private toggle = el("button", "cr-toggle", "Model credits: none yet");
   private list = el("ul", "cr-list");
   private count = 0;
 
@@ -29,12 +29,12 @@ export class AssetCredits {
   private render(items: unknown): void {
     const rows = parseCredits(items);
     this.count = rows.length;
-    this.toggle.textContent = `Zdroje modelu: ${summaryLabel(this.count)}`;
+    this.toggle.textContent = `Model credits: ${summaryLabel(this.count)}`;
     this.list.replaceChildren(...rows.map((c) => {
       const li = el("li", "cr-item");
-      li.append(el("span", "cr-name", c.name), el("span", "cr-meta", ` - ${c.author || "autor neznamy"}, ${c.license}`));
+      li.append(el("span", "cr-name", c.name), el("span", "cr-meta", ` - ${c.author || "unknown author"}, ${c.license}`));
       if (c.source_page) {
-        const a = el("a", "cr-link", " zdroj");
+        const a = el("a", "cr-link", " source");
         a.href = c.source_page;
         a.target = "_blank";
         a.rel = "noopener noreferrer";

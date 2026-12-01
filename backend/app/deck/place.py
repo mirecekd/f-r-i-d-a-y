@@ -36,7 +36,7 @@ def entity_spec(item: dict[str, Any]) -> dict[str, Any]:
             "subtitle": item["subtitle"],
         }
     if kind == "workshop":
-        return {"ref_type": "workshop", "ref_id": ref, "shape": "workshop", "title": f"Dilna: {item['title']}",
+        return {"ref_type": "workshop", "ref_id": ref, "shape": "workshop", "title": f"Workshop: {item['title']}",
                 "subtitle": item["subtitle"]}
     if kind == "memory_graph":
         return {

@@ -9,7 +9,7 @@ const CARD_SUPPRESS_MS = 2500;
 
 interface Dropped { name: string }
 
-/** After an upload: the new entity is selected once, the camera glides to it, a toast offers Otevrit / Zeptat se, and the automatic 2D card is held back. */
+/** After an upload: the new entity is selected once, the camera glides to it, a toast offers Open / Ask, and the automatic 2D card is held back. */
 export class DropNotice {
   private ready = new Map<string, Dropped>(); // stored id -> upload
   private placed = new Map<string, string>(); // stored id -> scene object id
@@ -31,7 +31,7 @@ export class DropNotice {
 
   private onMessage(m: Msg): void {
     if (m.t === "file_ready" || m.t === "image_ready") {
-      this.ready.set(String(m.id), { name: String(m.name ?? "soubor") });
+      this.ready.set(String(m.id), { name: String(m.name ?? "file") });
       this.recent.set(String(m.id), Date.now());
       this.settle(String(m.id));
     } else if (m.t === "scene") {
@@ -70,13 +70,13 @@ export class DropNotice {
 
   private show(name: string, id: string): void {
     clearTimeout(this.timer);
-    const text = el("span", "dn-text", `Soubor je na plose: ${name}`);
-    const open = el("button", "", "Otevrit");
+    const text = el("span", "dn-text", `File on the desk: ${name}`);
+    const open = el("button", "", "Open");
     open.type = "button";
     open.onclick = () => { this.net.send({ t: "entity_open", id }); this.hide(); };
-    const askBtn = el("button", "", "Zeptat se");
+    const askBtn = el("button", "", "Ask");
     askBtn.type = "button";
-    askBtn.onclick = () => { this.ask(`Co je to za soubor ${name}?`); this.hide(); };
+    askBtn.onclick = () => { this.ask(`What is the file ${name}?`); this.hide(); };
     this.toast.replaceChildren(text, open, askBtn);
     this.toast.hidden = false;
     this.timer = window.setTimeout(() => this.hide(), TOAST_MS);

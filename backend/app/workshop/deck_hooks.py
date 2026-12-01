@@ -90,10 +90,10 @@ def forget_item(workshop_id: str) -> None:
 
 
 async def put_on_desk(ctx: Ctx, rec: dict[str, Any], only_if_present: bool = False) -> None:
-    """Show the desk tile `Dilna: <title>` (shape workshop, ref {type:'workshop', id}). `only_if_present` only renames an existing one."""
+    """Show the desk tile `Workshop: <title>` (shape workshop, ref {type:'workshop', id}). `only_if_present` only renames an existing one."""
     present = any(o["id"] == entity_id("workshop", rec["id"]) for o in ctx.scene.objects())
     if only_if_present and not present:
         return
-    result = await add_entity(ctx.scene, ctx.emit, "workshop", rec["id"], "workshop", f"Dilna: {rec['title']}")
+    result = await add_entity(ctx.scene, ctx.emit, "workshop", rec["id"], "workshop", f"Workshop: {rec['title']}")
     if "error" in result:
         log.warning("desk tile of workshop %s failed: %s", rec["id"], result["error"])

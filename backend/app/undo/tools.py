@@ -61,6 +61,10 @@ class UndoService:
 
         return journaled
 
+    def record(self, before: Objects, after: Objects) -> None:
+        """Journal one change made outside a tool call (a browser drag) as a single undo step."""
+        self._record(before, after)
+
     def _record(self, before: Objects, after: Objects) -> None:
         ids = changed_ids(before, after)
         if not ids:

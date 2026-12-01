@@ -6,6 +6,7 @@ from typing import Any
 from app.model3d.bounds import model_bounds
 from app.model3d.compile import compile_model
 from app.model3d.explode import explode
+from app.model3d.house_switch import house_tools_enabled
 from app.model3d.measure import describe_model, measure
 from app.model3d.model import Model, ModelError, Part
 from app.model3d.packs import catalog, filled_spec, get_pack, list_packs, pack_info
@@ -13,6 +14,15 @@ from app.model3d.session import ModelSession
 from app.model3d.store import norm_id
 from app.model3d.tools_edit import FRAME, STR, M, add_tool
 from app.voice.tools import ToolRegistry
+
+
+def offered_packs() -> list[str]:
+    """The packs the model is told about; `building` only while FRIDAY_HOUSE_TOOLS=1 (the pack itself stays importable)."""
+    return [n for n in list_packs() if n != "building" or house_tools_enabled()]
+
+
+def pack_words() -> list[str]:
+    return ["PCB", "enclosure"] + (["building"] if house_tools_enabled() else [])
 
 
 def register_query_tools(reg: ToolRegistry, s: ModelSession) -> None:
@@ -62,7 +72,7 @@ def register_query_tools(reg: ToolRegistry, s: ModelSession) -> None:
         return {"ok": True}
 
     async def packs(a: dict[str, Any]) -> dict[str, Any]:
-        return {"packs": {n: {"example_spec": pack_info(n).example, "units": pack_info(n).units} for n in list_packs()}}
+        return {"packs": {n: {"example_spec": pack_info(n).example, "units": pack_info(n).units} for n in offered_packs()}}
 
     async def generate(a: dict[str, Any]) -> dict[str, Any]:
         """Run the pack with defaults filled in; build (or replace) a model with the parts unless dry_run."""
@@ -99,9 +109,9 @@ def register_query_tools(reg: ToolRegistry, s: ModelSession) -> None:
              {"model": M, "changes": {"type": "array", "items": {"type": "object"}}}, ["changes"], propose)
     add_tool(reg, "model_accept", "Apply a proposal to the model (undoable) and remove its ghost.", {"proposal": STR}, ["proposal"], accept)
     add_tool(reg, "model_reject", "Discard a proposal and remove its ghost.", {"proposal": STR}, ["proposal"], reject)
-    add_tool(reg, "pack_list", "List domain packs (pcb, enclosure, building) with an example spec each.", {}, [], packs)
+    add_tool(reg, "pack_list", "List domain packs (" + ", ".join(offered_packs()) + ") with an example spec each.", {}, [], packs)
     add_tool(reg, "pack_generate",
              "Generate a complete model from a domain pack in ONE call: creates (or replaces) the model, adds all parts and layers, draws it and frames the camera. "
-             "Use at once for a PCB, enclosure or building request; spec is optional and missing fields get sensible defaults (never ask for dimensions first, refine afterwards with model_edit_part or another pack_generate). "
-             "Packs and example specs: " + catalog() + ". Sizes: pcb mm, enclosure mm, building m. Pass model to name the model (default: the pack name). dry_run returns part dicts only.",
-             {"pack": {"type": "string", "enum": list_packs()}, "spec": {"type": "object"}, "model": STR, "dry_run": {"type": "boolean"}, "frame": FRAME}, ["pack"], generate)
+             "Use at once for a " + " or ".join(pack_words()) + " request; spec is optional and missing fields get sensible defaults (never ask for dimensions first, refine afterwards with model_edit_part or another pack_generate). "
+             "Packs and example specs: " + catalog(offered_packs()) + ". Sizes: pcb mm, enclosure mm" + (", building m" if house_tools_enabled() else "") + ". Pass model to name the model (default: the pack name). dry_run returns part dicts only.",
+             {"pack": {"type": "string", "enum": offered_packs()}, "spec": {"type": "object"}, "model": STR, "dry_run": {"type": "boolean"}, "frame": FRAME}, ["pack"], generate)

@@ -15,30 +15,35 @@
 .dk-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 10px; }
 .dk-fchip { min-height: 44px; padding: 0 12px; border-radius: 22px; font: inherit; font-size: 14px; }
 .dk-fchip.on { background: rgba(79,216,255,.25); box-shadow: 0 0 12px rgba(79,216,255,.4); }
-.dk-grid { flex: 1; min-height: 0; overflow: auto; padding: 10px; display: grid; gap: 10px; align-content: start; border-radius: 0 0 10px 10px;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); scrollbar-width: thin; scrollbar-color: var(--dim) transparent; }
-.dk-empty, .dk-state { grid-column: 1 / -1; padding: 30px 10px; text-align: center; color: var(--dim); letter-spacing: .08em; }
-.dk-more-page { grid-column: 1 / -1; min-height: 44px; }
-.dk-tile { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 8px;
-  border: 1px solid rgba(79,216,255,.3); background: rgba(79,216,255,.05); outline: none; }
-.dk-tile:focus-visible, .dk-tile:hover { border-color: var(--c); box-shadow: 0 0 12px rgba(79,216,255,.35); }
-.dk-head { display: flex; align-items: center; justify-content: space-between; }
-.dk-type { font-size: 10px; letter-spacing: .25em; color: var(--c); }
+.dk-tree { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 6px 10px 10px; display: flex; flex-direction: column; gap: 2px;
+  border-radius: 0 0 10px 10px; scrollbar-width: thin; scrollbar-color: var(--dim) transparent; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.dk-empty, .dk-state { padding: 30px 10px; text-align: center; color: var(--dim); letter-spacing: .08em; }
+.dk-more-page { min-height: 44px; margin-top: 6px; }
+.dk-folder { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; margin-top: 4px; border-radius: 8px; cursor: pointer; user-select: none;
+  border: 1px solid rgba(79,216,255,.3); background: rgba(79,216,255,.08); outline: none; }
+.dk-folder:hover, .dk-folder:focus-visible, .dk-folder.hand { border-color: var(--c); box-shadow: 0 0 12px rgba(79,216,255,.35); }
+.dk-chev { width: 16px; color: var(--c); }
+.dk-fname { flex: 1; font-family: Orbitron, Rajdhani, sans-serif; letter-spacing: .18em; font-size: 12px; color: var(--c); text-transform: uppercase; }
+.dk-count { font-size: 12px; color: #8fc8dc; }
+.dk-row { position: relative; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 4px 8px 4px 22px; border-radius: 8px;
+  border: 1px solid transparent; background: rgba(79,216,255,.04); outline: none; }
+.dk-row:focus-visible, .dk-row:hover, .dk-row.hand { border-color: var(--c); background: rgba(79,216,255,.1); box-shadow: 0 0 10px rgba(79,216,255,.3); }
 .dk-star { min-width: 44px; min-height: 44px; border: 0; font-size: 20px; padding: 0; }
-.dk-thumb { height: 96px; display: grid; place-items: center; overflow: hidden; border-radius: 6px; background: rgba(0,0,0,.35);
+.dk-thumb { flex: 0 0 44px; width: 44px; height: 44px; display: grid; place-items: center; overflow: hidden; border-radius: 6px; background: rgba(0,0,0,.35);
   cursor: grab; touch-action: none; user-select: none; }
+.dk-thumb canvas { width: 36px; height: 36px; }
 .dk-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; }
-.dk-body { cursor: pointer; display: flex; flex-direction: column; gap: 2px; min-height: 0; }
+.dk-thumb img.dk-sheet { border: 1px solid rgba(255,255,255,.55); border-radius: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
+.dk-body { cursor: pointer; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; align-self: stretch; justify-content: center; }
 .dk-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dk-subline { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .dk-sub, .dk-meta { font-size: 12px; color: #8fc8dc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dk-tagrow { display: flex; flex-wrap: wrap; gap: 4px; }
-.dk-chip { font-size: 11px; padding: 0 7px; border-radius: 99px; border: 1px solid var(--dim); color: var(--c); }
+.dk-meta { flex: 0 0 auto; }
+.dk-chip { flex: 0 0 auto; font-size: 11px; padding: 0 7px; border-radius: 99px; border: 1px solid var(--dim); color: var(--c); }
 .dk-from { min-height: 44px; font: inherit; font-size: 12px; text-align: left; border: 0; text-decoration: underline; padding: 0; }
-.dk-acts { display: flex; gap: 6px; }
-.dk-acts button { min-height: 44px; font: inherit; font-size: 14px; }
-.dk-place { flex: 1; }
+.dk-row > button { min-height: 44px; font: inherit; font-size: 14px; }
 .dk-more { min-width: 44px; padding: 0; }
-.dk-menu { position: absolute; right: 6px; bottom: 56px; z-index: 2; display: flex; flex-direction: column; gap: 6px; padding: 8px;
+.dk-menu { position: absolute; right: 6px; top: 100%; z-index: 2; display: flex; flex-direction: column; gap: 6px; padding: 8px;
   background: rgba(4, 18, 30, .96); border: 1px solid rgba(79,216,255,.5); border-radius: 10px; }
 .dk-menu button, .dk-menu .dk-tags { min-height: 44px; font: inherit; font-size: 14px; text-align: left; }
 .dk-tags { background: rgba(0,0,0,.4); border: 1px solid var(--c); border-radius: 6px; color: inherit; padding: 0 8px; }

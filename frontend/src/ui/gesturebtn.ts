@@ -6,30 +6,44 @@ import { HandTracker } from "../gesture/tracker";
 import { attachDemo, DEMO_HELP } from "../gesture/demo";
 import { loadPrefs, savePrefs } from "../gesture/prefs";
 import { GesturePreview } from "./gesturepreview";
+import { GestureLab } from "./gesturelab";
+import { GestureCursor } from "./gesturecursor";
+import type { GestureEvent } from "../gesture/events";
+import type { CursorView } from "../gesture/cursorview";
+import { GestureReticle, hintCheckbox } from "./gesturereticle";
+import { applyLabSettings, loadLabSettings } from "../gesture/lab";
 
 const HAND = "M9 11V5.5a1.5 1.5 0 0 1 3 0V10 M12 10V4.5a1.5 1.5 0 0 1 3 0V10 M15 10V5.5a1.5 1.5 0 0 1 3 0V13a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.7-2.3L3.5 13.5a1.5 1.5 0 0 1 2.3-1.9L9 14.5V11";
-const HINT = "Postav se tak, aby byly videt obe ruce";
+const HINT = "Stand so that both hands are visible";
 
 /** Hook from main.ts without the `stopEnabled` flag: that one is owned by the persisted preference here. */
-export type GestureWiring = Omit<GestureHook, "stopEnabled">;
+export type GestureWiring = Omit<GestureHook, "stopEnabled"> & {
+  /** Offered every event first (with the cursor); true = consumed, the 3D mapper does not see it (the Deck panel uses this). */
+  intercept?: (e: GestureEvent, cursor: CursorView) => boolean;
+};
 
 export class GestureButton {
   private prefs = loadPrefs();
   private btn = document.createElement("button");
   private logic = new GestureLogic();
   private mapper: GestureMapper;
+  private cursor = new GestureCursor();
+  private intercept: GestureWiring["intercept"];
   private tracker: HandTracker;
   private preview: GesturePreview;
   private hint = document.createElement("div");
   private running = false;
+  /** The pointing cursor ring already marks the `point` state, so the reticle yields there. */
+  private reticle = new GestureReticle((state) => state === "point" && this.logic.pointer.active);
 
   constructor(hook: GestureWiring, settingsSection?: HTMLElement) {
-    this.mapper = new GestureMapper({ ...hook, stopEnabled: () => this.prefs.stop });
+    this.mapper = new GestureMapper({ ...hook, stopEnabled: () => this.prefs.stop, cursor: this.cursor });
+    this.intercept = hook.intercept;
     this.preview = new GesturePreview((this.tracker = new HandTracker((f) => this.onFrame(f))).video);
     this.btn.id = "gesturebtn";
     this.btn.type = "button";
-    this.btn.title = "Gesta rukou";
-    this.btn.setAttribute("aria-label", "Gesta rukou");
+    this.btn.title = "Hand gestures";
+    this.btn.setAttribute("aria-label", "Hand gestures");
     this.btn.setAttribute("aria-pressed", "false");
     const NS = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(NS, "svg");
@@ -45,9 +59,14 @@ export class GestureButton {
     this.hint.id = "gesturehint";
     this.hint.hidden = true;
     this.hint.textContent = HINT;
-    document.getElementById("zoombtn")?.after(this.btn) ?? document.getElementById("dock")?.append(this.btn);
+    const anchor = document.getElementById("zoombtn");
+    if (anchor) anchor.after(this.btn);
+    else document.getElementById("dock")?.append(this.btn);
     document.body.appendChild(this.hint);
     if (settingsSection) this.stopToggle(settingsSection);
+    applyLabSettings(loadLabSettings(), this.logic.pointer.filter);
+    this.reticle.setHint(this.prefs.hint);
+    GestureLab.install(() => this.makeLab(), new URLSearchParams(location.search).has("gesturelab"), () => this.running);
     if (new URLSearchParams(location.search).has("gesturedemo")) this.demo();
     else if (this.prefs.enabled) void this.set(true);
   }
@@ -63,10 +82,11 @@ export class GestureButton {
     this.preview.show(on && this.prefs.preview);
     if (!on) {
       this.tracker.stop();
+      this.reticle.hide();
       this.hint.hidden = true;
       return;
     }
-    this.preview.say("Nacitani modelu...");
+    this.preview.say("Loading the model...");
     const err = await this.tracker.start();
     if (!this.running) return;
     this.preview.say(err ?? "");
@@ -96,7 +116,7 @@ export class GestureButton {
     cb.type = "checkbox";
     cb.checked = this.prefs.stop;
     cb.onchange = () => this.setStopGesture(cb.checked);
-    label.append(cb, " Otevrena dlan 0,6 s = Stop (vypnuto ve vychozim stavu)");
+    label.append(cb, " Open palm 0.6 s = Stop (off by default)");
     box.append(label);
   }
 
@@ -105,12 +125,30 @@ export class GestureButton {
     this.btn.classList.remove("on");
     this.btn.setAttribute("aria-pressed", "false");
     this.tracker.stop();
+    this.reticle.hide();
+  }
+
+  private makeLab(): GestureLab {
+    const lab = new GestureLab(this.logic.pointer.filter);
+    lab.addRow(hintCheckbox(this.prefs.hint, (on) => {
+      this.prefs.hint = on;
+      savePrefs(this.prefs);
+      this.reticle.setHint(on);
+    }));
+    return lab;
   }
 
   private onFrame(f: Parameters<GestureLogic["feed"]>[0]): void {
-    for (const e of this.logic.feed(f)) this.mapper.handle(e);
+    const events = this.logic.feed(f);
+    for (const e of events) this.dispatch(e);
+    this.reticle.feed(this.logic.hands, f.t);
+    GestureLab.current()?.frame(f, this.logic.hands, this.logic.modeName, events);
     this.preview.draw(f);
     this.preview.label(this.mapper.label);
+  }
+
+  private dispatch(e: GestureEvent): void {
+    if (!this.intercept?.(e, this.cursor)) this.mapper.handle(e);
   }
 
   private demo(): void {
@@ -118,7 +156,7 @@ export class GestureButton {
     this.preview.show(true);
     this.preview.say(DEMO_HELP);
     attachDemo((e) => {
-      this.mapper.handle(e);
+      this.dispatch(e);
       this.preview.label(this.mapper.label);
     });
   }

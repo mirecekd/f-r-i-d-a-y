@@ -23,7 +23,7 @@ export class EntityActions {
   /** Link mode: the next selected entity is linked to `id`. */
   startLink(id: string): void {
     this.linkFrom = id;
-    this.notify("Vyber dalsi polozku, ktera se ma spojit.");
+    this.notify("Pick the next item to link.");
   }
 
   /** The next selected entity (other than the first) gets linked; returns true when the selection was consumed. */
@@ -36,15 +36,15 @@ export class EntityActions {
     return true;
   }
 
-  /** Menu entries for an entity; 'Smazat z paluby' removes only the scene object, never the stored item. */
+  /** Menu entries for an entity; 'Remove from the desk' removes only the scene object, never the stored item. */
   menu(id: string): MenuAction[] {
     return [
-      { label: "Otevrit", run: () => this.open(id) },
+      { label: "Open", run: () => this.open(id) },
       {
-        label: "Spojit s...",
+        label: "Link to...",
         run: () => this.startLink(id),
       },
-      { label: "Smazat z paluby", run: () => this.send({ t: "entity_remove", id }) },
+      { label: "Remove from the desk", run: () => this.send({ t: "entity_remove", id }) },
     ];
   }
 }

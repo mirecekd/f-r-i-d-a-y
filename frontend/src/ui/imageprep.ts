@@ -16,14 +16,14 @@ export interface Prepared {
 
 /** Any non-image file: only the size is checked here, the server detects the type from the content. */
 export function validateFile(file: File): string | null {
-  if (file.size > MAX_FILE_BYTES) return `Soubor je moc velky (${(file.size / 1048576).toFixed(1)} MB, limit 25 MB).`;
+  if (file.size > MAX_FILE_BYTES) return `The file is too large (${(file.size / 1048576).toFixed(1)} MB, limit 25 MB).`;
   return null;
 }
 
 /** Message for an unusable image, or null when it may be sent. */
 export function validate(file: File): string | null {
-  if (!ALLOWED_MIME.includes(file.type)) return `Nepodporovany format (${file.type || "neznamy"}); jen JPEG, PNG, WebP a GIF.`;
-  if (file.size > MAX_BYTES) return `Obrazek je moc velky (${(file.size / 1048576).toFixed(1)} MB, limit 12 MB).`;
+  if (!ALLOWED_MIME.includes(file.type)) return `Unsupported format (${file.type || "unknown"}); only JPEG, PNG, WebP and GIF.`;
+  if (file.size > MAX_BYTES) return `The image is too large (${(file.size / 1048576).toFixed(1)} MB, limit 12 MB).`;
   return null;
 }
 
@@ -49,8 +49,8 @@ export async function prepare(file: File): Promise<Prepared> {
   const png = file.type === "image/png" && hasAlpha(ctx, w, h);
   const mime = png ? "image/png" : "image/jpeg";
   const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, mime, 0.9));
-  if (!blob) throw new Error("prekodovani obrazku selhalo");
-  const base = file.name.replace(/\.[^.]+$/, "") || "obrazek";
+  if (!blob) throw new Error("re-encoding the image failed");
+  const base = file.name.replace(/\.[^.]+$/, "") || "image";
   return { name: `${base}.${png ? "png" : "jpg"}`, mime, blob, downscaled: true };
 }
 

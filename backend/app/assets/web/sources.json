@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "probed": "2026-11-22T13:37Z",
+  "default_license_policy": ["CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "PDM-1.0", "OGL-UK-3.0"],
+  "sources": [
+    {
+      "id": "commons",
+      "name": "Wikimedia Commons (3D files)",
+      "adapter": "commons",
+      "enabled": true,
+      "needs_key_env": null,
+      "hosts": ["commons.wikimedia.org", "upload.wikimedia.org"],
+      "search": {
+        "url": "https://commons.wikimedia.org/w/api.php",
+        "params": {"action": "query", "generator": "search", "gsrnamespace": "6", "gsrsearch": "{query} filetype:3d",
+                   "gsrlimit": "{limit}", "prop": "imageinfo", "iiprop": "url|size|mime|extmetadata",
+                   "iiextmetadatafilter": "LicenseShortName|License|LicenseUrl|Artist|ObjectName", "iiurlwidth": "320",
+                   "format": "json", "formatversion": "2"},
+        "results_path": "query.pages"
+      },
+      "download": {"how": "imageinfo.url of the File: page (an upload.wikimedia.org URL), taken from a fresh API lookup at import time"},
+      "formats": ["stl", "glb", "obj", "ply"],
+      "license_policy": ["CC0-1.0", "CC-BY-4.0", "CC-BY-3.0", "CC-BY-SA-4.0", "CC-BY-SA-3.0", "CC-BY-SA-2.1-JP", "PDM-1.0"],
+      "attribution_required": true,
+      "rate_limit_s": 1,
+      "notes": "No key. Holds the BodyParts3D per-bone STL files (CC BY-SA 2.1 jp) and university anatomy scans (CC BY 4.0). Licence per file from extmetadata (License, LicenseUrl, Artist)."
+    },
+    {
+      "id": "sketchfab",
+      "name": "Sketchfab",
+      "adapter": null,
+      "enabled": false,
+      "needs_key_env": "SKETCHFAB_TOKEN",
+      "hosts": ["api.sketchfab.com"],
+      "search": {"url": "https://api.sketchfab.com/v3/search", "params": {"type": "models", "q": "{query}", "downloadable": "true"},
+                 "results_path": "results"},
+      "download": {"how": "GET /v3/models/<uid>/download with header 'Authorization: Token <key>' (HTTP 401 without it, probed); the answer lists temporary glTF zip URLs"},
+      "formats": ["gltf"],
+      "license_policy": ["CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0"],
+      "attribution_required": true,
+      "rate_limit_s": 1,
+      "notes": "Search works without a key and returns the licence per model; download needs a token. No adapter yet: the glTF zip holds several files (scene.gltf, bin, textures), which the single-model import rule refuses."
+    },
+    {
+      "id": "smithsonian",
+      "name": "Smithsonian Open Access 3D",
+      "adapter": null,
+      "enabled": false,
+      "needs_key_env": null,
+      "hosts": ["3d-api.si.edu"],
+      "search": {"url": "https://3d-api.si.edu/api/v1.0/content/file/search", "params": {"q": "{query}", "start": "0", "rows": "{limit}", "usage": "Web3D"},
+                 "results_path": "rows"},
+      "download": {"how": "content.uri of a row is a direct GLB URL"},
+      "formats": ["glb"],
+      "license_policy": ["CC0-1.0"],
+      "attribution_required": false,
+      "rate_limit_s": 1,
+      "notes": "Works without a key (5862 hits for 'humerus', probed), but every GLB is Draco-compressed (the viewer has no Draco decoder) and rows carry no licence field. Disabled until both are solved."
+    }
+  ]
+}

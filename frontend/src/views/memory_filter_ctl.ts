@@ -67,7 +67,7 @@ export function createFilters(c: FilterCtx) {
   };
   function status(): void {
     const shown = result.nodes.filter(c.matches).length;
-    c.ui.setStatus(`zobrazeno ${shown} / ${c.nodes.length} uzlu a ${result.links.length} vazeb`);
+    c.ui.setStatus(`showing ${shown} / ${c.nodes.length} nodes and ${result.links.length} links`);
     c.ui.setKey(result.kindCounts, fs.kinds);
   }
   function display(): void {

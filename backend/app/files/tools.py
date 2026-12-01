@@ -100,8 +100,8 @@ def register_file_tools(
          "required": ["file_id"]}, file_to_scene,
     ))
     registry.register(Tool(
-        "summarize_file", "Summarise a dropped file in at most 600 characters (uses the first ~30 kB). Use for 'shrn "
-        "soubor' or 'what is in it'; for exact answers use read_file.",
+        "summarize_file", "Summarise a dropped file in at most 600 characters (uses the first ~30 kB). Use for 'summarize the "
+        "file' or 'what is in it'; for exact answers use read_file.",
         {"type": "object", "properties": {**_ID, **_REF}}, summarize_file, long=True, scheduling="WHEN_IDLE",
     ))
     return service

@@ -15,10 +15,14 @@ from app.agent.prompt import chat_prompt
 from app.agent_settings import SettingsMixin, pinned_model
 from app.approval import Approvals
 from app.assets import register_asset_tools
+from app.browse import enabled as browse_enabled
+from app.browse import register_browse_tools
 from app.deck.session import DeckSession
 from app.deck.tools import register_deck_tools
 from app.entities.tools import register_entity_tools
 from app.files import register_file_tools
+from app.files.extras import register_derived_file_tools
+from app.files.ops import register_file_ops_tools
 from app.imaging import register_imaging_tools
 from app.mcp import register_mcp_tools
 from app.memory.tools import register_memory_tools
@@ -54,6 +58,8 @@ class AgentSession(SettingsMixin):
         self.models = register_model_tools(self.registry, ctx)
         self.vision = register_vision_tools(self.registry, ctx, lambda: pinned_model("agent"))
         self.files = register_file_tools(self.registry, ctx, self.vision, lambda: pinned_model("agent"))
+        register_file_ops_tools(self.registry)
+        register_derived_file_tools(self.registry, lambda: pinned_model("agent"))
         register_entity_tools(self.registry, ctx, self.vision, self.files, self.approvals)
         register_imaging_tools(self.registry, ctx, self.models, lambda: pinned_model("agent"))
         self.deck = DeckSession(ctx, self.models, self.files, self.vision)
@@ -61,6 +67,8 @@ class AgentSession(SettingsMixin):
         self.workshop = register_workshop_tools(self.registry, ctx)
         self.assets = register_asset_tools(self.registry, ctx)
         self.web = register_web_tools(self.registry, ctx, self.deck, self.files, self.vision)
+        if browse_enabled():
+            register_browse_tools(self.registry, ctx)  # FRIDAY_BROWSE=1, risky: asks first
         self.undo = UndoService(self.registry, ctx)  # wraps every tool above, adds undo / redo
         self.registry.register(
             make_draw_tool(lambda: pinned_model("agent"), self.worker_tools, emit)

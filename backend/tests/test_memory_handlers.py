@@ -22,7 +22,7 @@ def test_show_memory_graph_sends_notice_then_view(monkeypatch):
     fake = AsyncMock(return_value=GRAPH)
     sent = _collect(monkeypatch, fake, {"t": "show_memory_graph"})
     assert [m["t"] for m in sent] == ["notice", "view"]
-    assert sent[0]["text"] == "Nacitam pamet..."
+    assert sent[0]["text"] == "Loading memory..."
     assert sent[1]["kind"] == "memory_graph" and sent[1]["data"] == GRAPH
     fake.assert_awaited_once_with(None, None)
 

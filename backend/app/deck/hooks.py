@@ -5,7 +5,7 @@ import hashlib
 import logging
 from typing import Any
 
-from app.deck import registry
+from app.deck import chunks, registry
 
 log = logging.getLogger("friday.deck")
 MAX_MEMORY_SEARCHES = 50
@@ -33,11 +33,25 @@ def _image(meta: dict[str, Any]) -> None:
                       created_at=meta.get("created"), meta={"w": meta.get("w"), "h": meta.get("h"), "mime": meta.get("mime")})
 
 
+def _file_preview(meta: dict[str, Any], text: str) -> str | None:
+    """Store the miniature of a file and return its URL (None on any failure: a preview never breaks a save)."""
+    from app.files.preview.stored import write_preview
+
+    try:
+        return write_preview(meta, text)
+    except Exception as e:
+        log.warning("deck hook preview failed: %s: %s", type(e).__name__, e)
+        return None
+
+
 def file_saved(meta: dict[str, Any], text: str) -> None:
-    """Called from files `save` with the extracted text."""
+    """Called from files `save` with the extracted text (also fills the passage index used by search_files)."""
+    _safe("file-chunks", chunks.index_file, meta["id"], text)
+    thumb = _file_preview(meta, text)
     _safe("file", lambda: registry.register(
         "file", meta["id"], meta.get("title") or meta["name"], f"{meta['name']} - {meta['kind']}", size=meta.get("bytes", 0),
-        source="upload", text=text, created_at=meta.get("created"), meta={"name": meta["name"], "kind": meta["kind"]}))
+        thumb_url=thumb, source=meta.get("source") or "upload", parent_ids=[meta["parent_deck_id"]] if meta.get("parent_deck_id") else None,
+        text=text, created_at=meta.get("created"), meta={"name": meta["name"], "kind": meta["kind"]}))
 
 
 def model_saved(model: Any) -> None:

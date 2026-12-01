@@ -13,11 +13,19 @@ from app.voice.tools import ToolRegistry
 
 OBS_HIT = {"obsId": "obs_9", "sessionId": SESSION["id"], "timestamp": iso(1), "title": "conversation", "score": 0.9}
 MEM_HIT = {"obsId": MEMORY["id"], "sessionId": "memory", "timestamp": iso(1), "title": "Friday core", "score": 1.2}
-EXPANDED = {"results": [
-    {"obsId": "obs_9", "observation": {"narrative": "Built the orbs\x00\x1b[31m view " + "x" * 300, "concepts": ["Orbs"],
-                                       "files": ["/work/u/a.py"]}},
-    {"obsId": MEMORY["id"], "observation": {"title": "Friday core " + "T" * 200, "facts": ["Friday is a Jarvis"]}},
-]}
+EXPANDED = {
+    "results": [
+        {
+            "obsId": "obs_9",
+            "observation": {
+                "narrative": "Built the orbs\x00\x1b[31m view " + "x" * 300,
+                "concepts": ["Orbs"],
+                "files": ["/work/u/a.py"],
+            },
+        },
+        {"obsId": MEMORY["id"], "observation": {"title": "Friday core " + "T" * 200, "facts": ["Friday is a Jarvis"]}},
+    ]
+}
 
 
 @pytest.fixture
@@ -72,14 +80,14 @@ def test_focused_graph_caps_nodes_hits_first(smart, monkeypatch):
 def test_focused_graph_unrelated_hits_are_empty(smart):
     smart([OBS_HIT, MEM_HIT])  # vector search returns nearest neighbours even for nonsense
     data = run(focus.focused_graph("zzzzqqqx"))
-    assert data["nodes"] == [] and data["highlight"] == [] and data["summary"].startswith("Nic nenalezeno")
+    assert data["nodes"] == [] and data["highlight"] == [] and data["summary"].startswith("Nothing found")
 
 
 def test_focused_graph_empty_result(smart):
     smart([])
     data = run(focus.focused_graph("zzzzqqqx"))
     assert data["nodes"] == [] and data["highlight"] == [] and data["links"] == [] and data["hits"] == []
-    assert data["summary"].startswith("Nic nenalezeno k dotazu 'zzzzqqqx'")
+    assert data["summary"].startswith("Nothing found for the query 'zzzzqqqx'")
 
 
 def test_tool_schema_and_focused_result(smart):
@@ -110,7 +118,7 @@ def test_memory_search_handler_emits_notice_then_view(smart):
         sent.append(m)
 
     run(handlers.memory_search(send, {"t": "memory_search", "query": " Friday "}))
-    assert [m["t"] for m in sent] == ["notice", "view"] and sent[0]["text"] == "Hledam v pameti..."
+    assert [m["t"] for m in sent] == ["notice", "view"] and sent[0]["text"] == "Searching memory..."
     assert sent[1]["kind"] == "memory_graph" and sent[1]["data"]["query"] == "Friday"
     sent.clear()
     run(handlers.memory_search(send, {"t": "memory_search"}))

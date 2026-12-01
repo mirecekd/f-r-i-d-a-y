@@ -14,10 +14,10 @@ reference, so her own voice came back through the mic, the Live model transcribe
 | 1. Media element playback | `frontend/src/audio/player.ts` | Player output -> `MediaStreamDestination` -> hidden `<audio autoplay playsinline>`; created in the mic-button gesture, `play()` awaited. Scheduling (playhead) is unchanged. |
 | 2. Mic constraints | `frontend/src/audio/mic.ts` | `echoCancellation {ideal}`, noise suppression, AGC, `voiceIsolation`, `latency: 0`, `googEchoCancellation`; falls back to the basic set on `OverconstrainedError`. The applied settings are logged (`mic settings` in the console). |
 | 3. Echo gate | `frontend/src/audio/echogate.ts` | While she speaks (queued audio or server state `speaking`) and 350 ms after, mic chunks are replaced by digital silence unless the user is clearly louder than the learned echo. |
-| 4. Server | `backend/app/voice/{session,bridge,selfecho,relay}.py` | `audio_profile: speaker` -> slower turn end at the next session start; a turn that answers Friday's own words is dropped and `notice` "Ozvena potlacena" is shown once. |
+| 4. Server | `backend/app/voice/{session,bridge,selfecho,relay}.py` | `audio_profile: speaker` -> slower turn end at the next session start; a turn that answers Friday's own words is dropped and `notice` "Echo suppressed" is shown once. |
 
 The gate is on by default on touch devices (`maxTouchPoints > 0` and an Android/iPhone/iPad/Mobile user agent) and off on
-desktop. Settings -> "Zvuk" overrides it and stores `localStorage["friday.headphones"]` (`1` headphones, `0` speaker,
+desktop. Settings -> "Sound" overrides it and stores `localStorage["friday.headphones"]` (`1` headphones, `0` speaker,
 unset = automatic). Headphones cannot be detected reliably, so the choice is manual.
 
 ## Knobs
@@ -49,8 +49,8 @@ given phone, the real echo loudness, gapless playback and latency through the `<
 
 ## Test on a phone
 
-1. Open Friday on the phone, Settings -> Zvuk -> "Reproduktor". Start the mic and ask for a long answer. Expect: she
-   finishes without answering herself, no "Ozvena potlacena" notice (or one at most), console shows
+1. Open Friday on the phone, Settings -> Sound -> "Speaker". Start the mic and ask for a long answer. Expect: she
+   finishes without answering herself, no "Echo suppressed" notice (or one at most), console shows
    `mic settings` with `echoCancellation: true`.
 2. While she speaks, say something loudly and clearly: she should stop and listen. A whisper should not interrupt.
 3. Switch to "Sluchatka" with headphones: barge-in works at normal volume, no gating.

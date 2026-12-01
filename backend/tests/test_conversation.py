@@ -93,7 +93,7 @@ def test_clears_history_to_system_prompt_and_grants(monkeypatch):
         assert agent.approvals._allowed == set()
         assert [o["id"] for o in scene.objects()] == ["a"]  # scene kept
         assert sink.kinds("conversation_reset") == [{"t": "conversation_reset", "clear_scene": False}]
-        assert {"t": "notice", "text": "Nova konverzace"} in sink.events
+        assert {"t": "notice", "text": "New conversation"} in sink.events
         assert not any(e["t"] == "scene" for e in sink.events)
 
     asyncio.run(go())
@@ -200,9 +200,9 @@ def test_over_websocket_resets_history_and_replies():
                         break
                 ws.send_json({"t": "new_conversation", "clear_scene": False})
                 seen = []
-                while not seen or seen[-1] != {"t": "notice", "text": "Nova konverzace"}:
+                while not seen or seen[-1] != {"t": "notice", "text": "New conversation"}:
                     seen.append(ws.receive_json())
                 assert {"t": "conversation_reset", "clear_scene": False} in seen
-                assert seen[-1] == {"t": "notice", "text": "Nova konverzace"}
+                assert seen[-1] == {"t": "notice", "text": "New conversation"}
         finally:
             agent_wiring.live_text.run_turn = orig

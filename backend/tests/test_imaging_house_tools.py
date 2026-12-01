@@ -34,7 +34,7 @@ def fake_ask(monkeypatch, payload):
 
     monkeypatch.setattr(house, "chat_gemini", fake_chat)
 
-    async def pick(pinned):
+    async def pick(pinned, pdf=False):
         return "gemini-flash-latest"
 
     monkeypatch.setattr(house, "pick_model", pick)

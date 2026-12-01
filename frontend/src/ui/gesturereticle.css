@@ -1,0 +1,17 @@
+/* frontend/src/ui/gesturereticle.css - hand reticle: a different shape per state, amber for the second hand */
+.gr { --gr: #4fd8ff; position: fixed; left: -14px; top: -14px; width: 28px; height: 28px; z-index: 61; pointer-events: none; will-change: transform;
+  transition: transform .06s linear, opacity .06s linear; }
+.gr.gr-id1 { --gr: #ffb347; }
+.gr[hidden] { display: none; }
+.gr svg { width: 28px; height: 28px; overflow: visible; filter: drop-shadow(0 0 3px var(--gr)); }
+.gr svg > * { display: none; fill: none; stroke: var(--gr); stroke-width: 1.5; }
+.gr[data-state="seen"] .gr-seen { display: inline; stroke-width: 1.2; }
+.gr[data-state="point"] .gr-point { display: inline; stroke-width: 2; }
+.gr[data-state="pinch"] .gr-dot { display: inline; fill: var(--gr); stroke: none; }
+.gr[data-state="pinch"] .gr-close { display: inline; transform-origin: 0 0; animation: gr-close .5s ease-in infinite alternate; }
+.gr[data-state="fist"] .gr-fist { display: inline; fill: var(--gr); }
+.gr[data-state="lost"] .gr-lost { display: inline; stroke-dasharray: 3 3; }
+.gr .gr-label { position: absolute; left: 50%; top: 32px; transform: translateX(-50%); padding: 0 5px; border-radius: 5px; white-space: nowrap;
+  font: 10px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--gr); background: rgba(4, 18, 30, .7); }
+.gr .gr-label[hidden] { display: none; }
+@keyframes gr-close { from { transform: scale(1.1); } to { transform: scale(.55); } }

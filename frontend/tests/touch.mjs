@@ -93,7 +93,7 @@ for (const [w, h] of [[1180, 820], [820, 1180]]) {
   const [ax2, ay2] = await btn("Ask Friday"); await tap(ax2, ay2);
   await sleep(300);
   const sent = await p.evaluate(() => __sent);
-  check(`${tag} Ask Friday sends chat`, sent.some((s) => s.includes('"t":"chat"') && s.includes("Rekni mi neco o objektu a")), sent.at(-1));
+  check(`${tag} Ask Friday sends chat`, sent.some((s) => s.includes('"t":"chat"') && s.includes("Tell me about the object a")), sent.at(-1));
   await tap(lx, ly, 700); await sleep(300);
   const [hx, hy] = await btn("Hide"); await tap(hx, hy); await sleep(400);
   check(`${tag} Hide sets node invisible`, await p.evaluate(() => !__friday.player.entries.get("a").node.visible));

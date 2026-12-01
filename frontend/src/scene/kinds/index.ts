@@ -9,6 +9,7 @@ import { CHART3D } from "./chart";
 import { SURFACE } from "./surface";
 import { EXTRUDE } from "./extrude";
 import { LATHE } from "./lathe";
+import { MESH } from "./mesh";
 import { CSG } from "./csg";
 import { IMAGE, GLTF } from "./media";
 import { ENTITY } from "./entity";
@@ -30,6 +31,7 @@ export const KINDS: Record<string, Kind> = {
   gltf: GLTF,
   extrude: EXTRUDE,
   lathe: LATHE,
+  mesh: MESH,
   csg: CSG,
   entity: ENTITY,
   link: LINK,

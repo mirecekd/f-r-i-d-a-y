@@ -23,9 +23,9 @@ export interface FilterState {
 }
 
 export const FILTER_KEY = "friday.memory.filters";
-export const TIME_RANGES: [TimeRange, string][] = [["all", "Vse"], ["30d", "30 dni"], ["7d", "7 dni"], ["24h", "24 h"], ["today", "Dnes"]];
-export const LABEL_MODES: [LabelMode, string][] = [["auto", "Auto"], ["always", "Vzdy"], ["never", "Nikdy"]];
-export const PRESETS: [Exclude<PresetId, "custom">, string][] = [["overview", "Prehled"], ["all", "Vse"], ["focus", "Soustredit"]];
+export const TIME_RANGES: [TimeRange, string][] = [["all", "All"], ["30d", "30 days"], ["7d", "7 days"], ["24h", "24 h"], ["today", "Today"]];
+export const LABEL_MODES: [LabelMode, string][] = [["auto", "Auto"], ["always", "Always"], ["never", "Never"]];
+export const PRESETS: [Exclude<PresetId, "custom">, string][] = [["overview", "Overview"], ["all", "All"], ["focus", "Focus"]];
 
 const kindsOn = (...on: Kind[]): Record<Kind, boolean> => Object.fromEntries(KINDS_ORDER.map((k) => [k, on.includes(k)])) as Record<Kind, boolean>;
 

@@ -31,7 +31,7 @@ await page.evaluate(([v, l]) => {
 }, [voices, languages]);
 await page.click("#settingsbtn");
 await page.waitForSelector("#settings.open");
-const sec = page.locator("#settings section", { hasText: "Hlas a jazyk" });
+const sec = page.locator("#settings section", { hasText: "Voice and language" });
 check("section exists", (await sec.count()) === 1);
 const btns = sec.locator(".mp-btn");
 check("two dropdowns", (await btns.count()) === 2);

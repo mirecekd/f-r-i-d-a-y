@@ -61,17 +61,13 @@ def test_ask_json_repairs_once_then_gives_up(monkeypatch):
         run(house.ask_json("sys", [], "m", house_parse.parse_house))
 
 
-def test_sources_are_validated_and_the_model_is_gemini_only(monkeypatch):
+def test_sources_are_validated():
     with pytest.raises(house.SourceError, match="at least one"):
         house.collect_sources([], [])
     with pytest.raises(house.SourceError, match="unknown image id"):
         house.collect_sources([], ["0" * 32])
     with pytest.raises(house.SourceError, match="at most"):
         house.collect_sources([], ["x"] * 9)
-    from app.agent.catalog import catalog
-
-    monkeypatch.setattr(catalog, "provider_of", lambda m: "litellm" if m == "gpt" else "gemini")
-    assert run(house.pick_model("gpt")) == "gemini-flash-latest" and run(house.pick_model("gemini-3-flash")) == "gemini-3-flash"
 
 
 def test_spec_merge_builds_a_valid_building_spec():

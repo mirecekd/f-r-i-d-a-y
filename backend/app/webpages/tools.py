@@ -8,6 +8,7 @@ from app.deck.session import DeckSession
 from app.tools_friday.ctx import Ctx
 from app.voice.tools import Tool, ToolRegistry
 from app.webpages import store
+from app.webpages.open import register_open_tool
 from app.webpages.service import WebService
 
 PAGE_CHARS = 20_000
@@ -81,4 +82,5 @@ def register_web_tools(registry: ToolRegistry, ctx: Ctx, deck: DeckSession, file
         "web_compare", "Return the stored texts of 2 to 6 web pages, trimmed to fit, so you can compare or combine them. "
         "No model call is made here.", {"type": "object", "properties": {"ids": {"type": "array", "items": {"type": "string"}}},
         "required": ["ids"]}, web_compare))
+    register_open_tool(registry, ctx)
     return service

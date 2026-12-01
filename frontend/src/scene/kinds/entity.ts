@@ -27,8 +27,14 @@ function slab(w: number, h: number, accent: THREE.Color): THREE.Group {
   return g;
 }
 
-function face(w: number, h: number, map: THREE.Texture): THREE.Mesh {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, transparent: true }));
+/** Bloom thresholds the LINEAR luminance (0.3 in core/stage.ts), so a white photo needs a colour gain below that: 0.22 draws white
+ *  paper as a light grey (about sRGB 0.5) that does not glow, while dark and colourful photos stay readable. */
+export const THUMB_GAIN = 0.22;
+
+function face(w: number, h: number, map: THREE.Texture, gain = 1): THREE.Mesh {
+  const mat = new THREE.MeshBasicMaterial({ map, transparent: true });
+  mat.color.setScalar(gain);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
   m.position.z = DEPTH / 2 + 0.005;
   return m;
 }
@@ -49,9 +55,9 @@ export const ENTITY: Kind = {
     const [w, h] = typeof o.thumb === "string" ? tileSize(1.4) : DEFAULT_TILE;
     const body = new THREE.Group();
     root.add(body);
-    const rebuild = (bw: number, bh: number, map: THREE.Texture): void => {
+    const rebuild = (bw: number, bh: number, map: THREE.Texture, gain = 1): void => {
       body.clear();
-      body.add(slab(bw, bh, accent), face(bw, bh, map), portRing(bw, accent));
+      body.add(slab(bw, bh, accent), face(bw, bh, map, gain), portRing(bw, accent));
     };
     const glyph = new THREE.CanvasTexture(glyphCanvas(glyphForEntity(String(o.shape ?? "note"), title), accent.getStyle(), 128));
     glyph.colorSpace = THREE.SRGBColorSpace;
@@ -61,8 +67,8 @@ export const ENTITY: Kind = {
         tex.colorSpace = THREE.SRGBColorSpace;
         const img = tex.image as { width: number; height: number };
         const [tw, th] = tileSize(img.width / img.height);
-        rebuild(tw, th, tex);
-        label.position.y = -th / 2 - 0.3;
+        rebuild(tw, th, tex, THUMB_GAIN);
+        label.position.y = -th / 2 - 0.45;
       });
     }
     const label = makeTextSprite(shortTitle(title) + (o.subtitle ? `\n${shortTitle(String(o.subtitle), 34)}` : ""), "#e8fbff", o.subtitle ? 0.7 : 0.4);

@@ -19,7 +19,7 @@ function section(title: string): HTMLElement {
  * truncated, download_url, note?}`. All text goes through textContent.
  */
 export const renderFileCard: Renderer = (body, data) => {
-  const name = String(data?.name ?? "soubor");
+  const name = String(data?.name ?? "file");
   const card = el("div", "v-filecard");
   const head = el("div", "fc-head");
   const titles = el("div", "fc-titles");
@@ -36,7 +36,7 @@ export const renderFileCard: Renderer = (body, data) => {
   const excerpt = el("pre", "fc-excerpt", String(data?.text_excerpt ?? ""));
   const outline: string[] = Array.isArray(data?.outline) ? data.outline.map(String) : [];
   if (outline.length) {
-    const sec = section(data?.kind === "zip" ? "Obsah" : "Osnova");
+    const sec = section(data?.kind === "zip" ? "Contents" : "Outline");
     const list = el("ul", "fc-outline");
     for (const h of outline) {
       const li = el("li", "", h);
@@ -52,7 +52,7 @@ export const renderFileCard: Renderer = (body, data) => {
   }
 
   for (const t of Array.isArray(data?.tables) ? data.tables : []) {
-    const sec = section(String(t?.name ?? "Tabulka"));
+    const sec = section(String(t?.name ?? "Table"));
     const holder = el("div", "fc-table");
     try {
       renderTable(holder, t);
@@ -64,7 +64,7 @@ export const renderFileCard: Renderer = (body, data) => {
   }
 
   if (excerpt.textContent) {
-    const sec = section(data?.truncated ? "Text (zacatek)" : "Text");
+    const sec = section(data?.truncated ? "Text (beginning)" : "Text");
     sec.append(excerpt);
     card.append(sec);
   }
@@ -72,7 +72,7 @@ export const renderFileCard: Renderer = (body, data) => {
   const bar = el("div", "fc-actions");
   const source = safeUrl(data?.source_url);
   if (source) {
-    const o = el("a", "fc-btn", "Otevrit original");
+    const o = el("a", "fc-btn", "Open the original");
     o.href = source;
     o.target = "_blank";
     o.rel = "noopener noreferrer";
@@ -80,20 +80,20 @@ export const renderFileCard: Renderer = (body, data) => {
   }
   const href = safeUrl(data?.download_url);
   if (href) {
-    const a = el("a", "fc-btn", "Stahnout");
+    const a = el("a", "fc-btn", "Download");
     a.href = href;
     a.setAttribute("download", name);
     bar.append(a);
   }
   if (data?.web_id) {
-    const refresh = el("button", "fc-btn", "Obnovit");
-    refresh.onclick = () => fileCardActions.chat(`Obnov stranku ${String(data.web_id)}`);
+    const refresh = el("button", "fc-btn", "Refresh");
+    refresh.onclick = () => fileCardActions.chat(`Refresh the page ${String(data.web_id)}`);
     bar.append(refresh);
   }
-  const more = el("button", "fc-btn", "Precist dal");
-  more.onclick = () => fileCardActions.chat(data?.web_id ? `Precti dalsi cast stranky ${String(data.web_id)}` : `Precti dalsi cast souboru ${name}`);
-  const sum = el("button", "fc-btn", "Shrnout");
-  sum.onclick = () => fileCardActions.chat(data?.web_id ? `Shrn stranku ${String(data.web_id)}` : `Shrn soubor ${name}`);
+  const more = el("button", "fc-btn", "Read more");
+  more.onclick = () => fileCardActions.chat(data?.web_id ? `Read the next part of the page ${String(data.web_id)}` : `Read the next part of the file ${name}`);
+  const sum = el("button", "fc-btn", "Summarize");
+  sum.onclick = () => fileCardActions.chat(data?.web_id ? `Summarize the page ${String(data.web_id)}` : `Summarize the file ${name}`);
   bar.append(more, sum);
   card.append(bar);
   body.append(card);

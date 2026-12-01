@@ -23,7 +23,7 @@ p.on("pageerror", (e) => errs.push(String(e)));
 await p.goto(url, { waitUntil: "load" });
 await p.waitForFunction(() => window.panel, null, { timeout: 15000 });
 assert.equal(await p.locator(".mg-hit").count(), 12);
-assert.match(await p.locator(".mg-qchip").innerText(), /nginx <b>x<\/b>\s+12 vysledku/); // textContent only
+assert.match(await p.locator(".mg-qchip").innerText(), /nginx <b>x<\/b>\s+12 results/); // textContent only
 assert.equal(await p.locator(".mg-hits-sum b, .mg-qchip b").count(), 0);
 const small = await p.$$eval(".mg-hit, .mg-hits-toggle, .mg-cancel", (e) => e.filter((x) => x.getBoundingClientRect().height < 43.5).length);
 assert.equal(small, 0, "touch targets >= 44 px");

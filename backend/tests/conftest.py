@@ -4,6 +4,7 @@ import pytest
 from memory_fakes import FakeServer
 
 from app.agent.catalog import catalog
+from app.assets.web import ratelimit
 from app.memory import client, graph
 
 
@@ -34,3 +35,16 @@ def server(monkeypatch):
         return fake
 
     return install
+
+
+@pytest.fixture(autouse=True)
+def quick_web_catalog_pacing(monkeypatch):
+    """Web catalog tests never sleep: retries and token-bucket waits return at once, and no cache or bucket leaks between tests."""
+
+    async def no_sleep(seconds: float) -> None:
+        return None
+
+    monkeypatch.setattr(ratelimit, "pause", no_sleep)
+    ratelimit.reset()
+    yield
+    ratelimit.reset()

@@ -1,0 +1,88 @@
+// frontend/tests/reticle_dom.mjs - DOM test of the hand reticle (no WebGL, no camera, fake clock): node tests/reticle_dom.mjs
+import { execFileSync } from "node:child_process";
+import { createServer } from "node:http";
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+import { chromium } from "playwright-core";
+const out = "/tmp/reticle-dist";
+execFileSync("npx", ["vite", "build", "tests/reticle_page", "--outDir", out, "--emptyOutDir", "--base", "./"], { stdio: "ignore" });
+const types = { html: "text/html", js: "text/javascript", css: "text/css" };
+const srv = createServer((req, res) => {
+  const path = new URL(req.url, "http://x").pathname.replace(/^\/$/, "/index.html");
+  try { res.setHeader("content-type", types[path.split(".").pop()] ?? "application/octet-stream"); res.end(readFileSync(out + path)); }
+  catch { res.statusCode = 404; res.end(); }
+}).listen(0, "127.0.0.1");
+await new Promise((r) => srv.once("listening", r));
+const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", headless: true, args: ["--no-sandbox"] });
+const p = await b.newPage({ viewport: { width: 1000, height: 600 } });
+const errs = [];
+p.on("pageerror", (e) => errs.push(String(e)));
+await p.goto(`http://127.0.0.1:${srv.address().port}/index.html`, { waitUntil: "load" });
+await p.waitForFunction(() => window.reticle, null, { timeout: 15000 });
+const ok = (name) => console.log(`ok   ${name}`);
+const visible = () => p.locator(".gr:not([hidden])").count();
+const feed = (t, hands) => p.evaluate(([a, h]) => window.feed(a, h), [t, hands]);
+const tick = (t) => p.evaluate((a) => window.tick(a), t);
+const state = (i) => p.locator(".gr").nth(i).getAttribute("data-state");
+const shown = (sel) => p.locator(`.gr:not([hidden]) ${sel}`).first().evaluate((e) => getComputedStyle(e).display);
+
+let t = 1000;
+assert.equal(await visible(), 0);
+ok("nothing is drawn before a hand is seen");
+for (let i = 0; i < 6; i++) await feed((t += 33), [{ pose: "open", x: 0.5, y: 0.4 }]);
+assert.equal(await visible(), 1);
+assert.equal(await state(0), "seen");
+assert.equal(await p.locator(".gr-label").first().textContent(), "hand");
+assert.equal(await shown(".gr-seen"), "inline");
+assert.equal(await shown(".gr-fist"), "none");
+const pos = await p.locator(".gr").first().evaluate((e) => e.style.transform);
+assert.match(pos, /translate\(.+px, .+px\)/);
+ok("one hand: one element, state seen, label hand, open-ring glyph only");
+for (const [pose, st, glyph] of [["fist", "fist", ".gr-fist"], ["pinch", "pinch", ".gr-close"], ["point", "point", ".gr-point"]]) {
+  await feed((t += 33), [{ pose, x: 0.5, y: 0.4 }]);
+  assert.equal(await state(0), st);
+  assert.equal(await p.locator(".gr-label").first().textContent(), st);
+  assert.equal(await shown(glyph), "inline");
+  assert.equal(await shown(".gr-seen"), "none");
+}
+ok("fist, pinch and point show their own glyph and label");
+await p.evaluate(() => window.setYield(true));
+await feed((t += 33), [{ pose: "point", x: 0.5, y: 0.4 }]);
+assert.equal(await visible(), 0);
+await p.evaluate(() => window.setYield(false));
+await feed((t += 33), [{ pose: "point", x: 0.5, y: 0.4 }]);
+assert.equal(await visible(), 1);
+ok("the reticle yields to the pointing cursor ring");
+await feed((t += 33), [{ pose: "open", x: 0.3, y: 0.4 }, { pose: "open", x: 0.7, y: 0.4 }]);
+assert.equal(await visible(), 2);
+const c = await p.locator(".gr").evaluateAll((els) => els.map((e) => getComputedStyle(e).getPropertyValue("--gr").trim()));
+assert.deepEqual(c, ["#4fd8ff", "#ffb347"]);
+ok("two hands: two elements, second one amber");
+await p.evaluate(() => document.querySelector("input[type=checkbox]").click());
+assert.equal(await p.locator(".gr-label").first().isVisible(), false);
+await p.evaluate(() => document.querySelector("input[type=checkbox]").click());
+assert.equal(await p.locator(".gr-label").first().isVisible(), true);
+ok("label toggle hides and shows the state text");
+await tick((t += 400));
+assert.equal(await state(0), "lost");
+assert.equal(await p.locator(".gr-label").first().textContent(), "lost");
+assert.equal(await shown(".gr-lost"), "inline");
+const op = Number(await p.locator(".gr:not([hidden])").first().evaluate((e) => e.style.opacity));
+assert.ok(op > 0 && op < 0.4, `opacity ${op}`);
+ok("after a 400 ms loss: lost, dashed, translucent");
+await tick((t += 400));
+assert.equal(await visible(), 0);
+ok("hidden after 600 ms without the hand");
+await feed((t += 33), [{ pose: "open", x: 0.5, y: 0.4 }]);
+assert.equal(await visible(), 1);
+await p.evaluate(() => window.reticle.hide());
+assert.equal(await visible(), 0);
+ok("hide() removes the reticles (gestures switched off)");
+const pointerEvents = await p.evaluate(() => { const e = document.createElement("div"); e.className = "gr"; document.body.append(e); const v = getComputedStyle(e); return [v.pointerEvents, v.position, Number(v.zIndex)]; });
+assert.deepEqual(pointerEvents.slice(0, 2), ["none", "fixed"]);
+assert.ok(pointerEvents[2] > 60);
+ok("pointer-events none, fixed, above the cursor ring z-index");
+assert.deepEqual(errs, []);
+await b.close();
+srv.close();
+console.log("reticle dom: all ok");

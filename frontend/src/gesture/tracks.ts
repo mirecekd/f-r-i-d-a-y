@@ -1,5 +1,6 @@
 // frontend/src/gesture/tracks.ts - frame-to-frame identity, smoothing and pose debouncing of up to two hands.
 import { classify, dist, mirror, smoothLandmarks, type Pose, type Pt, type RawHand } from "./hand.ts";
+import { PinchHold } from "./pinchhold.ts";
 
 export const MIN_POSE_FRAMES = 3;
 const SMOOTH_TAU_MS = 50;
@@ -8,26 +9,30 @@ const MAX_MATCH = 0.35;
 /** One tracked hand. Identity comes from position, not from the handedness label (which flips with mirroring). */
 export class Slot {
   lm: Pt[];
+  /** Mirrored but unsmoothed landmarks (the pointer filters its own fingertip). */
+  raw: Pt[];
   seen: number;
   pose: Pose = "other";
   /** After a two-hand session ends the remaining pinch must be released before it can grab again. */
   blocked = false;
   stillAt = { x: 0, y: 0, since: 0 };
+  private hold = new PinchHold();
   private cand: Pose = "other";
   private count = 0;
 
   constructor(raw: Pt[], t: number) {
-    this.lm = mirror(raw);
+    this.lm = this.raw = mirror(raw);
     this.seen = t;
     this.stillAt = { x: this.lm[9].x, y: this.lm[9].y, since: t };
-    this.debounce(classify(this.lm, false));
+    this.debounce(this.hold.apply(classify(this.lm, false), this.lm, false, t));
   }
 
   update(raw: Pt[], t: number): void {
     const dt = Math.min(Math.max(t - this.seen, 8), 100);
-    this.lm = smoothLandmarks(this.lm, mirror(raw), 1 - Math.exp(-dt / SMOOTH_TAU_MS));
+    this.raw = mirror(raw);
+    this.lm = smoothLandmarks(this.lm, this.raw, 1 - Math.exp(-dt / SMOOTH_TAU_MS));
     this.seen = t;
-    this.debounce(classify(this.lm, this.pose === "pinch"));
+    this.debounce(this.hold.apply(classify(this.lm, this.pose === "pinch", this.pose === "point"), this.lm, this.pose === "pinch", t));
   }
 
   private debounce(raw: Pose): void {

@@ -7,7 +7,7 @@ const send = (m: { t: string; [k: string]: unknown }): void => (window as any)._
 
 /**
  * `memory_graph` renderer. A later `memory_graph` view refreshes the same panel in place (`update`, see ViewHost.show):
- * a query result replaces the graph, a generic overview is cached so "Zrusit hledani" restores it without a server rebuild.
+ * a query result replaces the graph, a generic overview is cached so "Cancel search" restores it without a server rebuild.
  */
 export const renderMemoryGraph: Renderer = async (body, data) => {
   let handle: GraphHandle | null = null;

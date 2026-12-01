@@ -25,6 +25,6 @@ export function parseCredits(items: unknown): Credit[] {
 }
 
 export function summaryLabel(count: number): string {
-  if (count === 0) return "Zatim zadne";
-  return count === 1 ? "1 model" : count < 5 ? `${count} modely` : `${count} modelu`;
+  if (count === 0) return "None yet";
+  return count === 1 ? "1 model" : `${count} models`;
 }

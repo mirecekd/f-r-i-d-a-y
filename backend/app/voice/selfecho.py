@@ -39,7 +39,7 @@ class EchoGuard:
     def __init__(self) -> None:
         self._own = ""
         self._at = 0.0
-        self.notified = False  # the user was told "Ozvena potlacena" once
+        self.notified = False  # the user was told "Echo suppressed" once
 
     def remember(self, own_text: str, now: float) -> None:
         if own_text.strip():

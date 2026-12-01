@@ -29,3 +29,12 @@ TEMPLATES = {
 def build_prompt(operation: str, instruction: str, n_images: int) -> str:
     """The full text sent with the images; `operation` must be one of OPERATIONS."""
     return f"{TEMPLATES[operation].format(n=n_images)}\n\nUser instruction: {instruction.strip()}"
+
+ASPECTS = ("1:1", "16:9", "9:16", "4:3", "3:4")
+
+
+def generate_prompt(description: str, style: str, aspect: str) -> str:
+    """Text-to-image request: a plain picture of `description`, no watermark or caption text unless the user asked for it."""
+    look = f" Style: {style.strip()}." if style.strip() else ""
+    return (f"Create one 2D image of: {description.strip()}.{look} Aspect ratio {aspect}. "
+            "No watermark, no signature and no caption text unless the description asks for text. Output a single image.")

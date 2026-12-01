@@ -34,7 +34,7 @@ function row(h: Hit, best: number, now: number): HTMLElement {
   r.tabIndex = -1;
   r.dataset.id = h.id;
   const bar = el("span", "mg-hit-bar");
-  bar.title = `skore ${h.score.toFixed(2)}`;
+  bar.title = `score ${h.score.toFixed(2)}`;
   const fill = el("i");
   fill.style.width = `${Math.round(scoreRatio(h.score, best) * 100)}%`;
   bar.append(fill);
@@ -53,10 +53,10 @@ function row(h: Hit, best: number, now: number): HTMLElement {
 export function buildHitsPanel(hooks: HitsHooks): HitsPanel {
   const root = el("aside", "mg-hits");
   root.hidden = true;
-  root.setAttribute("aria-label", "Vysledky hledani v pameti");
+  root.setAttribute("aria-label", "Memory search results");
   const toggle = el("button", "mg-hits-toggle");
   toggle.type = "button";
-  toggle.title = "Sbalit / rozbalit vysledky";
+  toggle.title = "Collapse / expand the results";
   toggle.setAttribute("aria-expanded", "true");
   toggle.append(chevron());
   toggle.onclick = () => {
@@ -67,7 +67,7 @@ export function buildHitsPanel(hooks: HitsHooks): HitsPanel {
   const chipQ = el("span", "mg-qchip-q");
   const chipN = el("span", "mg-qchip-n");
   chip.append(chipQ, chipN);
-  const cancel = el("button", "mg-cancel", "Zrusit hledani");
+  const cancel = el("button", "mg-cancel", "Cancel search");
   cancel.type = "button";
   cancel.onclick = () => hooks.cancel();
   const head = el("div", "mg-hits-head");

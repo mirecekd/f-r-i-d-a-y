@@ -18,8 +18,11 @@ def download_url(file_id: str) -> str:
     return f"/api/files/{file_id}"
 
 
-def save(raw: bytes, name: object, extracted: dict[str, Any]) -> dict[str, Any]:
-    """Write original, extracted text and metadata; returns the metadata (tables and outline included)."""
+def save(raw: bytes, name: object, extracted: dict[str, Any], *, source: str = "upload",
+         parent_deck_id: str | None = None) -> dict[str, Any]:
+    """Write original, extracted text and metadata; returns the metadata (tables and outline included).
+
+    `source` is the deck provenance ('upload', or 'generated'/'derived' for files the model produced from `parent_deck_id`)."""
     file_id = uuid.uuid4().hex
     folder = uploads_dir()
     folder.mkdir(parents=True, exist_ok=True)
@@ -30,6 +33,7 @@ def save(raw: bytes, name: object, extracted: dict[str, Any]) -> dict[str, Any]:
         "bytes": len(raw), "title": extracted["title"], "truncated": extracted["truncated"],
         "meta": extracted["meta"], "tables": extracted["tables"], "outline": extracted["outline"],
         "note": extracted.get("note"), "chars": len(extracted["text"]), "created": int(time.time()),
+        "source": source, "parent_deck_id": parent_deck_id,
     }
     path = folder / f"{file_id}.file.json"
     tmp = path.with_suffix(".tmp")

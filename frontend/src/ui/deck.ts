@@ -4,22 +4,26 @@ import type * as THREE from "three";
 import type { Msg, Net } from "../net";
 import { el } from "../views/dom";
 import { startTileDrag } from "./deck_drag";
-import { filterItems, gridMove, SORT_LABELS, sortItems, typeChips, type DeckItem, type SortMode } from "./deck_logic";
+import { filterItems, SORT_LABELS, sortItems, typeChips, type DeckItem, type SortMode } from "./deck_logic";
 import { linkInput } from "./deck_url";
-import { renderTile, type TileHandlers } from "./deck_tile";
+import type { TileHandlers } from "./deck_tile";
+import { DeckHand } from "./deck_gesture";
+import { DeckTreeView } from "./deck_tree_view";
 import { isTypingTarget } from "./entitybar_logic";
 import { Dropdown } from "./voicepick";
 import { dropChatText } from "./workshop_logic";
 
 const SEARCH_DEBOUNCE_MS = 250;
 
-/** The Deck window: a browsable overview of everything saved or created; tiles are opened, placed on the desk or dragged onto it. */
+/** The Deck window: a glass folder tree (one folder per item type) of everything saved or created; rows are opened, placed on the desk or dragged onto it. */
 export class Deck {
   private panel = el("section", "dk-panel");
   private search = el("input", "dk-search");
   private sort = new Dropdown("Razeni", (id) => { this.mode = id as SortMode; this.syncSort(); this.render(); });
   private chips = el("div", "dk-chips");
-  private grid = el("div", "dk-grid");
+  private tree: DeckTreeView;
+  /** Hand-gesture adapter: point, select and a pinch drag work on the open panel (see deck_gesture.ts). */
+  readonly hand: DeckHand;
   private items: DeckItem[] = [];
   private total = 0;
   private byType: Record<string, number> = {};
@@ -40,23 +44,23 @@ export class Deck {
     this.panel.setAttribute("role", "dialog");
     this.panel.setAttribute("aria-label", "Deck");
     this.search.type = "search";
-    this.search.placeholder = "Hledat v Decku...";
-    this.search.setAttribute("aria-label", "Hledat v Decku");
+    this.search.placeholder = "Search the Deck...";
+    this.search.setAttribute("aria-label", "Search the Deck");
     this.search.oninput = () => { clearTimeout(this.timer); this.timer = window.setTimeout(() => this.request(false), SEARCH_DEBOUNCE_MS); };
     this.syncSort();
-    const close = el("button", "dk-close", "Zavrit");
+    const close = el("button", "dk-close", "Close");
     close.type = "button";
     close.style.minHeight = "44px";
     close.onclick = () => this.setOpen(false);
     const top = el("div", "dk-top");
-    const newShop = el("button", "dk-newshop", "Nova dilna");
+    const newShop = el("button", "dk-newshop", "New workshop");
     newShop.type = "button";
     newShop.style.minHeight = "44px";
     newShop.onclick = () => this.net.send({ t: "workshop_new" });
     top.append(el("span", "dk-name", "DECK"), this.search, linkInput(net), this.sort.root, newShop, close);
-    this.grid.setAttribute("role", "list");
-    this.grid.onkeydown = (e) => this.onGridKey(e);
-    this.panel.append(top, this.chips, this.grid);
+    this.tree = new DeckTreeView(this.handlers, () => this.request(true));
+    this.hand = new DeckHand(this.panel, this.tree.root);
+    this.panel.append(top, this.chips, this.tree.root);
     document.body.append(this.panel);
     button.onclick = () => this.setOpen(!this.isOpen());
     button.setAttribute("aria-expanded", "false");
@@ -106,7 +110,7 @@ export class Deck {
       canvas: this.canvas,
       camera: this.camera,
       onDesk: (item, pos) => (this.inWorkshop() ? this.ask(dropChatText(item.title, item.id)) : this.net.send({ t: "deck_place", id: item.id, ...(pos ? { pos } : {}) })),
-      onChat: (item) => this.ask(`Pouzij ${item.title} (${item.id})`),
+      onChat: (item) => this.ask(`Use ${item.title} (${item.id})`),
     }),
   };
 
@@ -121,45 +125,20 @@ export class Deck {
   private render(): void {
     this.chips.replaceChildren();
     for (const c of typeChips(this.byType, Object.values(this.byType).reduce((a, b) => a + b, 0) || this.total)) {
-      const b = el("button", `dk-fchip${c.type === this.type ? " on" : ""}`, `${c.type || "vse"} ${c.count}`);
+      const b = el("button", `dk-fchip${c.type === this.type ? " on" : ""}`, `${c.type || "all"} ${c.count}`);
       b.type = "button";
       b.setAttribute("aria-pressed", String(c.type === this.type));
       b.onclick = () => { this.type = c.type; this.request(false); };
       this.chips.append(b);
     }
     const shown = sortItems(filterItems(this.items, this.type, this.search.value), this.mode);
-    const now = Date.now() / 1000;
-    this.grid.replaceChildren(...shown.map((it) => renderTile(it, this.handlers, now)));
-    if (!shown.length) this.grid.append(el("div", "dk-empty", this.search.value || this.type ? "Nic nenalezeno." : "Deck je zatim prazdny. Pretahni na plochu soubor nebo pozadej Friday, aby neco vytvorila."));
-    else if (this.items.length < this.total) {
-      const more = el("button", "dk-more-page", "Nacist dalsi");
-      more.type = "button";
-      more.onclick = () => this.request(true);
-      this.grid.append(more);
-    }
-    this.tiles()[0]?.setAttribute("tabindex", "0");
-  }
-
-  private tiles(): HTMLElement[] {
-    return [...this.grid.querySelectorAll<HTMLElement>(".dk-tile")];
-  }
-
-  private columns(): number {
-    const tiles = this.tiles();
-    if (tiles.length < 2) return 1;
-    const top = tiles[0].offsetTop;
-    const n = tiles.findIndex((t) => t.offsetTop !== top);
-    return n < 0 ? tiles.length : n;
-  }
-
-  private onGridKey(e: KeyboardEvent): void {
-    const tiles = this.tiles();
-    const at = tiles.findIndex((t) => t === document.activeElement || t.contains(document.activeElement));
-    if (at < 0 || isTypingTarget(e.target as HTMLElement | null)) return;
-    const next = gridMove(at, e.key, this.columns(), tiles.length);
-    if (next === at && !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
-    e.preventDefault();
-    tiles.forEach((t, i) => t.setAttribute("tabindex", i === next ? "0" : "-1"));
-    tiles[next].focus();
+    this.tree.render({
+      items: shown,
+      query: this.search.value,
+      totals: this.byType,
+      keepType: this.type,
+      hasMore: this.items.length < this.total,
+      emptyText: this.search.value || this.type ? "Nothing found." : "The Deck is empty so far. Drop a file on the desk or ask Friday to create something.",
+    });
   }
 }

@@ -15,12 +15,12 @@ export function parseLinkInput(text: string): string | null {
   }
 }
 
-/** The small 'Pridat odkaz' input of the Deck top bar: paste a URL, press Enter, the server fetches it (web_add). */
+/** The small 'Add link' input of the Deck top bar: paste a URL, press Enter, the server fetches it (web_add). */
 export function linkInput(net: Net): HTMLInputElement {
   const input = el("input", "dk-search dk-link");
   input.type = "url";
-  input.placeholder = "Pridat odkaz...";
-  input.setAttribute("aria-label", "Pridat odkaz");
+  input.placeholder = "Add link...";
+  input.setAttribute("aria-label", "Add link");
   input.onkeydown = (e) => {
     if (e.key !== "Enter") return;
     const url = parseLinkInput(input.value);

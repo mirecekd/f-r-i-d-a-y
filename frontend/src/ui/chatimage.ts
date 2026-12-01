@@ -4,8 +4,8 @@ import { fileChip } from "../views/file_icon";
 import type { ImageEntry } from "./chatpanel";
 
 const STATE_TEXT: Record<ImageEntry["state"], string> = {
-  sending: "Odesilam...",
-  analysing: "Analyzuji obrazek...",
+  sending: "Sending...",
+  analysing: "Analysing the image...",
   ready: "",
   failed: "",
 };
@@ -70,7 +70,7 @@ export class ChatImages {
       name.textContent = e.w && e.h ? `${e.name} (${e.w} x ${e.h})` : e.name;
       children.push(name);
     }
-    const status = e.state === "failed" ? e.error ?? "Nahrani selhalo" : e.file && e.state === "sending" ? "Nahravam soubor..." : STATE_TEXT[e.state];
+    const status = e.state === "failed" ? e.error ?? "Upload failed" : e.file && e.state === "sending" ? "Uploading the file..." : STATE_TEXT[e.state];
     if (status) {
       const st = document.createElement("div");
       st.className = `chat-imgstate ${e.state}`;

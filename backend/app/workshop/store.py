@@ -13,7 +13,7 @@ ID_RE = re.compile(r"^[0-9a-f]{12}$")
 MAX_HISTORY = 50
 MAX_SOURCES = 12
 ORIGIN_SPACING = 400.0  # workshop n lives at (0, 0, 400 * n), far away from the desk
-DEFAULT_TITLE = "Nova dilna"
+DEFAULT_TITLE = "New workshop"
 
 
 class WorkshopError(ValueError):

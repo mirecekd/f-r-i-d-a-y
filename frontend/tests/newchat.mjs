@@ -63,7 +63,7 @@ await page.click("#chatbtn");
 await page.waitForTimeout(600);
 const box = await page.locator(".nc-btn").boundingBox();
 check(box && box.width >= 44 && box.height >= 44, `button is a 44 px target (${box?.width}x${box?.height})`);
-check((await page.getAttribute(".nc-btn", "aria-label")) === "Nova konverzace", "aria-label");
+check((await page.getAttribute(".nc-btn", "aria-label")) === "New conversation", "aria-label");
 
 // 2 messages: no confirmation
 await page.evaluate(() => { window.__friday.chat("user", "ahoj"); window.__friday.chat("assistant", "Cau"); });
@@ -85,12 +85,12 @@ check(!(await page.locator(".nc-ask").isVisible()) && (await page.locator(".nc-b
 check((await count()) === 5 && resets() === 1, "expired: nothing cleared");
 await page.click(".nc-btn");
 await page.click(".nc-no");
-check((await count()) === 5 && resets() === 1, "Ne keeps the chat");
+check((await count()) === 5 && resets() === 1, "No keeps the chat");
 await page.keyboard.press("Control+Shift+N");
 check(await page.locator(".nc-ask").isVisible(), "Ctrl+Shift+N asks too");
 await page.click(".nc-yes");
 await page.waitForTimeout(700);
-check(resets() === 2, "Ano sends new_conversation");
+check(resets() === 2, "Yes sends new_conversation");
 check((await count()) === 0 && (await page.locator("#log .chip").count()) === 0, "chat and chips empty");
 const stored = await page.evaluate(() => localStorage.getItem("friday.chat"));
 check(stored === null, "localStorage friday.chat cleared");

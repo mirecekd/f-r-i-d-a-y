@@ -1,0 +1,16 @@
+/* frontend/src/ui/gestureprobe.css */
+#gestureprobe { position: fixed; left: 50%; top: 14%; transform: translateX(-50%); z-index: 9; width: min(900px, 92vw); padding: 18px 22px;
+  border: 1px solid #4fd8ff; border-radius: 10px; background: rgba(2, 10, 18, .94); color: #4fd8ff; text-align: center;
+  font: 14px/1.4 ui-monospace, Menlo, Consolas, monospace; box-shadow: 0 0 24px rgba(79,216,255,.4); }
+#gestureprobe[hidden] { display: none; }
+#gestureprobe .gp-prompt { font-size: 34px; line-height: 1.25; font-weight: 700; min-height: 2.6em; display: flex; align-items: center;
+  justify-content: center; color: #4fd8ff; }
+#gestureprobe .gp-hint { font-size: 15px; color: #8fe8ff; min-height: 1.4em; }
+#gestureprobe .gp-bar { height: 6px; margin: 10px 0; background: rgba(79,216,255,.18); border-radius: 3px; overflow: hidden; }
+#gestureprobe .gp-fill { height: 100%; width: 100%; background: #4fd8ff; }
+#gestureprobe .gp-live { font-size: 12px; color: #8fe8ff; margin: 4px 0; }
+#gestureprobe .gp-status { font-size: 15px; min-height: 1.4em; color: #d8f6ff; word-break: break-word; }
+#gestureprobe select, #gestureprobe button { font: inherit; font-size: 16px; padding: 6px 14px; margin: 4px; color: #d8f6ff;
+  background: rgba(79,216,255,.16); border: 1px solid #8fe8ff; border-radius: 6px; cursor: pointer; }
+#gestureprobe .gp-start { font-size: 22px; font-weight: 700; padding: 10px 36px; }
+#gestureprobe .gp-close { position: absolute; right: 8px; top: 4px; padding: 0 8px; font-size: 14px; }

@@ -1,0 +1,2 @@
+# Optional: enables the browse_task tool (FRIDAY_BROWSE=1). Needs Google Chrome installed on the host.
+playwright>=1.49

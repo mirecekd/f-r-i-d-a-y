@@ -1,11 +1,13 @@
 // frontend/src/gesture/demo.ts - `?gesturedemo`: drives the mapper from the mouse so the scene mapping can be tried without a camera.
 import type { GestureEvent } from "./events";
 
-export const DEMO_HELP = "G+tazeni scale, R+tazeni rotate, M+tazeni move, F+tazeni flatten, H zavrit, S stop, Esc zrusit";
+export const DEMO_HELP = "G+drag scale, R+drag rotate, M+drag move, F+drag flatten, H close, S stop, [ and ] wave left / right (the camera turns), P pointing (cursor follows the mouse), Space select, Esc cancel";
 
-/** Hold a key and drag: G scale (right = bigger), R rotate, M move, F flatten. H = close, S = stop. */
+/** Hold a key and drag: G scale (right = bigger), R rotate, M move, F flatten. H = close, S = stop, [ and ] = wave left / right. */
 export function attachDemo(emit: (e: GestureEvent) => void): void {
   const held = new Set<string>();
+  let pointing = false;
+  let mouse = { x: 0.5, y: 0.5 };
   let drag: { x: number; y: number; mode: string; sent: boolean } | null = null;
   const at = (x: number, y: number) => ({ x: x / innerWidth, y: y / innerHeight });
   const finish = (x: number, y: number): void => {
@@ -18,7 +20,16 @@ export function attachDemo(emit: (e: GestureEvent) => void): void {
     const k = e.key.toLowerCase();
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
     held.add(k);
+    if (k === "p") {
+      pointing = !pointing;
+      emit(pointing ? { type: "point", value: 1, anchor: mouse, progress: 0 } : { type: "unpoint", value: 0, anchor: mouse });
+    }
+    if (k === " " && pointing) {
+      e.preventDefault();
+      emit({ type: "select", value: 2, anchor: mouse });
+    }
     if (k === "h") emit({ type: "close", value: 0, anchor: { x: 0.5, y: 0.5 } });
+    if (k === "[" || k === "]") emit({ type: "wave", value: k === "]" ? 1 : -1, anchor: mouse, amplitude: 0.5 });
     if (k === "s") emit({ type: "stop", value: 1, anchor: { x: 0.5, y: 0.5 } });
     if (k === "escape" && drag) emit({ type: "close", value: 1, anchor: at(drag.x, drag.y) }), (drag = null);
   });
@@ -32,6 +43,8 @@ export function attachDemo(emit: (e: GestureEvent) => void): void {
     emit({ type: "grab", value: mode === "m" ? 1 : 2, anchor: at(e.clientX, e.clientY) });
   }, true);
   addEventListener("pointermove", (e) => {
+    mouse = at(e.clientX, e.clientY);
+    if (pointing) emit({ type: "point", value: 1, anchor: mouse, progress: 0 });
     if (!drag) return;
     const dx = (e.clientX - drag.x) / innerWidth;
     const a = at(e.clientX, e.clientY);

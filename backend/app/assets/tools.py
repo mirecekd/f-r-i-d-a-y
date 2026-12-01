@@ -6,6 +6,7 @@ from typing import Any
 
 from app.assets import fetch, index, search
 from app.assets.index import Asset
+from app.assets.web.tools import WebModels, register_web_model_tools
 from app.scene import SceneError
 from app.tools_friday.ctx import Ctx
 from app.voice.tools import Tool, ToolRegistry
@@ -30,9 +31,10 @@ class AssetSession:
     def __init__(self, ctx: Ctx) -> None:
         self.ctx = ctx
         self.placed: dict[str, Asset] = {}
+        self.web: WebModels | None = None
 
     def credits(self) -> list[dict[str, str]]:
-        return [a.public() for a in self.placed.values()]
+        return [a.public() for a in self.placed.values()] + (self.web.credits() if self.web else [])
 
     async def send_credits(self) -> None:
         await self.ctx.emit({"t": "assets", "items": self.credits()})
@@ -52,7 +54,7 @@ class AssetSession:
             return {"error": "limit must be a number"}
         hits = search.find(query, category if isinstance(category, str) else None, limit)
         if not hits:
-            return {"ok": True, "results": [], "hint": "nothing found; try another word or a broader category"}
+            return {"ok": True, "results": [], "hint": "nothing found in the built-in catalog; try web_model_search with English words"}
         return {"ok": True, "results": [_brief(h) for h in hits]}
 
     async def place(self, a: dict[str, Any]) -> dict[str, Any]:
@@ -93,7 +95,7 @@ class AssetSession:
         return f"{base}-{n}"
 
     async def credits_tool(self, a: dict[str, Any]) -> dict[str, Any]:
-        return {"ok": True, "credits": [x.credit() for x in self.placed.values()]}
+        return {"ok": True, "credits": [x.credit() for x in self.placed.values()] + (self.web.credit_lines() if self.web else [])}
 
 
 def _num(v: object) -> bool:
@@ -123,6 +125,7 @@ def register_asset_tools(registry: ToolRegistry, ctx: Ctx) -> AssetSession:
             "label": {"type": "string"}}, "required": ["id"]},
         session.place, long=True, scheduling="WHEN_IDLE"))
     registry.register(Tool(
-        "asset_credits", "List author and licence of every catalog model placed in this session.",
+        "asset_credits", "List author and licence of every catalog or web model placed in this session.",
         {"type": "object", "properties": {}}, session.credits_tool))
+    session.web = register_web_model_tools(registry, ctx)
     return session

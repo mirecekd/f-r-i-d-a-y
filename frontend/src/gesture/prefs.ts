@@ -1,9 +1,9 @@
 // frontend/src/gesture/prefs.ts - persisted gesture settings (localStorage `friday.gestures`).
 const KEY = "friday.gestures";
 
-export interface GesturePrefs { enabled: boolean; stop: boolean; preview: boolean; seenHint: boolean }
+export interface GesturePrefs { enabled: boolean; stop: boolean; preview: boolean; seenHint: boolean; hint: boolean }
 
-const DEFAULTS: GesturePrefs = { enabled: false, stop: false, preview: true, seenHint: false };
+const DEFAULTS: GesturePrefs = { enabled: false, stop: false, preview: true, seenHint: false, hint: true };
 
 export function loadPrefs(): GesturePrefs {
   try {

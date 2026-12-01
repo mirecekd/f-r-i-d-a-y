@@ -9,11 +9,11 @@ const ok = (name, fn) => { fn(); n++; console.log("ok -", name); };
 
 ok("relTime", () => {
   assert.equal(relTime(0, now), "");
-  assert.equal(relTime(now - 20e3, now), "prave ted");
-  assert.equal(relTime(now - 5 * 60e3, now), "pred 5 min");
-  assert.equal(relTime(now - 2 * 3600e3 - 60e3, now), "pred 2 h");
-  assert.equal(relTime(T(2026, 10, 20, 9, 0), now), "vcera");
-  assert.equal(relTime(T(2026, 10, 18, 9, 0), now), "pred 3 dny");
+  assert.equal(relTime(now - 20e3, now), "just now");
+  assert.equal(relTime(now - 5 * 60e3, now), "5 min ago");
+  assert.equal(relTime(now - 2 * 3600e3 - 60e3, now), "2 h ago");
+  assert.equal(relTime(T(2026, 10, 20, 9, 0), now), "yesterday");
+  assert.equal(relTime(T(2026, 10, 18, 9, 0), now), "3 days ago");
   assert.equal(relTime(T(2026, 10, 12, 9, 0), now), "12. 11.");
   assert.equal(relTime(T(2025, 2, 3, 9, 0), now), "3. 3. 2025");
 });
@@ -63,6 +63,6 @@ ok("orbLevel dim levels", () => {
   assert.equal(orbLevel(1, true, false, true), 1); // reached by hover/selection focus
 });
 ok("countText", () => {
-  assert.deepEqual([0, 1, 2, 4, 5, 12].map(countText), ["nic nenalezeno", "1 vysledek", "2 vysledky", "4 vysledky", "5 vysledku", "12 vysledku"]);
+  assert.deepEqual([0, 1, 2, 4, 5, 12].map(countText), ["nothing found", "1 result", "2 results", "4 results", "5 results", "12 results"]);
 });
 console.log(`memhits ok (${n} groups)`);

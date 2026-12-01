@@ -64,10 +64,10 @@ assert.ok(!isTypingTarget({ tagName: "CANVAS" }) && !isTypingTarget(null));
 
 // relative time (seconds and ISO input)
 const now = 1_800_000_000;
-assert.equal(relativeTime(now - 5, now), "pred chvili");
-assert.equal(relativeTime(now - 300, now), "pred 5 min");
-assert.equal(relativeTime(now - 3 * 3600, now), "pred 3 hod");
-assert.equal(relativeTime(now - 2 * 86400, now), "pred 2 dny");
+assert.equal(relativeTime(now - 5, now), "just now");
+assert.equal(relativeTime(now - 300, now), "5 min ago");
+assert.equal(relativeTime(now - 3 * 3600, now), "3 h ago");
+assert.equal(relativeTime(now - 2 * 86400, now), "2 days ago");
 assert.equal(relativeTime(now - 40 * 86400, now), new Date((now - 40 * 86400) * 1000).toISOString().slice(0, 10));
 assert.equal(relativeTime(undefined, now), "");
 assert.equal(toSeconds("2026-01-01T00:00:00Z"), 1767225600);
@@ -75,7 +75,7 @@ assert.equal(toSeconds(1767225600000), 1767225600);
 
 // provenance
 assert.equal(provenance({ parent_ids: [] }), "");
-assert.equal(provenance({ parent_ids: ["a", "b"] }), "vznikl z: 2 polozek");
+assert.equal(provenance({ parent_ids: ["a", "b"] }), "made from 2 items");
 
 // filter, sort, chips, tags
 const item = (id, type, title, upd, pinned = false, tags = [], subtitle = "") => ({ id, type, title, subtitle, created_at: upd, updated_at: upd, pinned, tags, parent_ids: [] });

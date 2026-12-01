@@ -17,7 +17,7 @@ export interface WorkshopState {
 type Msg = { t: string; [k: string]: any };
 
 export const EMPTY_STATE: WorkshopState = { open: false, id: "", title: "", params: [], sources: [], notes: [], home: null };
-export const HINT = "Hod sem obrazek nebo soubor z Decku a rekni, co mam postavit.";
+export const HINT = "Drop an image or a Deck file here and tell me what to build.";
 
 const finite = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const vec3 = (v: unknown): Vec3 | null => (Array.isArray(v) && v.length === 3 && v.every(finite) ? [v[0], v[1], v[2]] : null);
@@ -106,5 +106,5 @@ export function toggleMessage(state: WorkshopState, selectedWorkshopId: string |
   return id ? { t: "workshop_open", id } : { t: "workshop_new" };
 }
 
-export const dropChatText = (title: string, id: string): string => `Pridej do dilny ${title} (${id})`;
-export const removeSourceText = (title: string): string => `Odeber zdroj ${title} z dilny`;
+export const dropChatText = (title: string, id: string): string => `Add ${title} (${id}) to the workshop`;
+export const removeSourceText = (title: string): string => `Remove the source ${title} from the workshop`;

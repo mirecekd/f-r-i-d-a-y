@@ -117,6 +117,6 @@ def test_relay_drops_echo_turn_and_notifies_once():
     asyncio.run(go())
     assert audio == []  # the answer to the echo was never forwarded
     notices = [m for m in sent if m["t"] == "notice"]
-    assert notices == [{"t": "notice", "text": "Ozvena potlacena"}]
+    assert notices == [{"t": "notice", "text": "Echo suppressed"}]
     user = [m for m in sent if m["t"] == "transcript" and m["role"] == "user"]
     assert [m["text"] for m in user] == ["nakresli kouli"]

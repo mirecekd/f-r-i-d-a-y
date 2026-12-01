@@ -1,11 +1,13 @@
 // frontend/src/ui/models.ts
 import type { Net } from "../net";
 import { el } from "../views/dom";
+import { CHAT_NOTE, NOT_ADJUSTABLE, ROLE_LABEL, roleThinking, thinkingOptions, thinkingPayload } from "./models_logic";
+import type { Role } from "./models_logic";
+import { Dropdown } from "./voicepick";
 import "./models.css";
 
 interface Caps { tools?: boolean; vision?: boolean; reasoning?: boolean }
 interface CatalogEntry { id: string; provider: string; label: string; group: string; roles: Role[]; caps?: Caps }
-type Role = "agent" | "chat";
 
 const BADGES: [keyof Caps, string, string][] = [
   ["tools", "T", "function calling"],
@@ -113,20 +115,34 @@ class Picker {
   }
 }
 
-/** Header pickers for the agent and chat models, fed by the server `models` message. */
+/** Settings > Models: a 2x2 grid, one row per role: [model picker] [thinking level of that model]. Fed by the `models` message. */
 export class Models {
   private pickers: Record<Role, Picker>;
+  private levels: Record<Role, Dropdown>;
 
-  constructor(net: Net, header: HTMLElement) {
+  constructor(net: Net, host: HTMLElement) {
     this.pickers = { agent: new Picker("agent", "Agent model", net), chat: new Picker("chat", "Chat model", net) };
-    const wrap = el("div", "mp-wrap");
-    wrap.append(this.pickers.agent.root, this.pickers.chat.root);
-    header.append(wrap);
+    const thinking = (role: Role) => new Dropdown("Thinking", (id) => net.send(thinkingPayload(role, id)), NOT_ADJUSTABLE);
+    this.levels = { agent: thinking("agent"), chat: thinking("chat") };
+    const grid = el("div", "mg-grid");
+    for (const role of ["agent", "chat"] as Role[]) {
+      const row = el("div", "mg-row");
+      row.dataset.role = role;
+      row.setAttribute("role", "group");
+      row.setAttribute("aria-label", `${ROLE_LABEL[role]} model and thinking`);
+      row.append(el("span", "mg-label", ROLE_LABEL[role]), this.pickers[role].root, this.levels[role].root);
+      grid.append(row);
+    }
+    host.append(grid, el("p", "st-note mg-note", `Chat row: thinking ${CHAT_NOTE}`));
     net.on((m) => {
       if (m.t !== "models") return;
       const cat: CatalogEntry[] = Array.isArray(m.catalog) ? m.catalog : [];
       this.pickers.agent.update(cat, m.pinned?.agent_model ?? "");
       this.pickers.chat.update(cat, m.pinned?.chat_model ?? "");
+      for (const role of ["agent", "chat"] as Role[]) {
+        const t = roleThinking(m, role);
+        this.levels[role].update(thinkingOptions(t.levels), t.level);
+      }
     });
   }
 }

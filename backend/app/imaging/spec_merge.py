@@ -4,7 +4,11 @@
 from typing import Any
 
 from app.imaging.colors import to_hex
+from app.imaging.spec_geometry import edge_for_side
+from app.imaging.spec_grid import grid_windows
 from app.imaging.spec_layout import layout_storey
+from app.imaging.spec_polygons import OUTLINES_USED, polygon_layout
+from app.imaging.spec_printed_scale import scale_to_printed
 from app.model3d.packs.building.build import building_from_spec
 from app.model3d.packs.building.spec import STOREY_HEIGHT, BuildingSpecError
 
@@ -18,39 +22,35 @@ def _openings(room: dict[str, Any]) -> list[dict[str, Any]]:
     for kind, items in (("door", room["doors"]), ("window", room["windows"])):
         for i, o in enumerate(items):
             length = w if o["wall"] in ("n", "s") else d
+            where: dict[str, Any] = {"side": o["wall"]}
+            if room.get("polygon"):
+                found = edge_for_side(room["polygon"], o["wall"])
+                if found is None:
+                    continue
+                where, length = {"edge": found[0]}, found[1]
             width = o["width_m"] or (0.9 if kind == "door" else 1.2)
             if width > length - 0.2:
                 continue
             offset = o["offset_m"] if o["offset_m"] is not None else (length - width) / 2
             offset = min(max(offset, 0.05), length - width - 0.05)
-            out.append({"id": f"{room['id']}-{kind[0]}{i + 1}", "room": room["id"], "side": o["wall"], "kind": kind,
+            out.append({"id": f"{room['id']}-{kind[0]}{i + 1}", "room": room["id"], **where, "kind": kind,
                         "offset": round(offset, 3), "width": width})
     return out
 
 
-def _grid_windows(storey_rooms: list[dict[str, Any]], cols: int) -> list[dict[str, Any]]:
-    """Spread `cols` windows over the south facade rooms that have no south window of their own."""
-    front = max(r["rect"][1] + r["rect"][3] for r in storey_rooms)
-    row = [r for r in storey_rooms if abs(r["rect"][1] + r["rect"][3] - front) < 0.02 and not any(o["wall"] == "s" for o in r["windows"])]
-    total = sum(r["rect"][2] for r in row) or 1.0
-    out = []
-    for r in row:
-        n = max(1, round(cols * r["rect"][2] / total)) if cols > 1 else (1 if r is row[0] else 0)
-        slot = r["rect"][2] / max(n, 1)
-        for k in range(n):
-            if slot >= 1.5:
-                out.append({"id": f"{r['id']}-gw{k + 1}", "room": r["id"], "side": "s", "kind": "window",
-                            "offset": round(k * slot + (slot - 1.2) / 2, 3), "width": 1.2})
-    return out
-
-
-def _storey(st: dict[str, Any], notes: dict[str, list[str]], grid_cols: int | None, used_ids: set[str]) -> dict[str, Any]:
-    rooms = layout_storey(st["rooms"], notes, used_ids)
+def _storey(st: dict[str, Any], notes: dict[str, list[str]], grid_cols: int | None, used_ids: set[str],
+            analysis: dict[str, Any] | None = None) -> dict[str, Any]:
+    rooms = polygon_layout({**analysis, "storeys": [st]}, notes, used_ids) if analysis else None
+    if rooms is None:
+        rooms = layout_storey([{k: v for k, v in r.items() if k != "polygon"} for r in st["rooms"]], notes, used_ids)
+        if analysis and any(r.get("polygon") for r in st["rooms"]):
+            notes["layout"].append("Layout stacked from room sizes and neighbours (the old path).")
     openings = [o for r in rooms for o in _openings(r)]
     if grid_cols:
-        openings += _grid_windows(rooms, grid_cols)
+        openings += grid_windows(rooms, grid_cols)
     return {"name": st["name"], "height": st["height_m"] or STOREY_HEIGHT,
-            "rooms": [{"id": r["id"], "name": r["name"], "rect": r["rect"], **({"floor_color": c} if (c := to_hex(r["floor_color"] or r["floor_material"])) else {})}
+            "rooms": [{"id": r["id"], "name": r["name"], **({"polygon": r["polygon"]} if r.get("polygon") else {"rect": r["rect"]}),
+                       **({"floor_color": c} if (c := to_hex(r["floor_color"] or r["floor_material"])) else {})}
                       for r in rooms],
             "openings": openings, "furniture": [{"kind": k, "room": r["id"]} for r in rooms for k in r["furniture"] if k in _KINDS]}
 
@@ -67,11 +67,13 @@ def _repeat_upper(ground: dict[str, Any], level: int) -> dict[str, Any]:
 
 def merge_to_spec(analysis: dict[str, Any]) -> tuple[dict[str, Any], dict[str, list[str]]]:
     """(building spec, {'conflicts': [...], 'questions': [...]}); the spec always builds (openings are dropped when they cannot)."""
-    notes: dict[str, list[str]] = {"conflicts": list(analysis["conflicts"]), "questions": list(analysis["open_questions"])}
+    notes: dict[str, list[str]] = {"conflicts": list(analysis["conflicts"]), "questions": list(analysis["open_questions"]), "layout": []}
     ext = analysis["exterior"]
     cols = (ext["window_grid"] or {}).get("cols")
     used_ids: set[str] = set()
-    storeys = [_storey(st, notes, cols if i == 0 else None, used_ids) for i, st in enumerate(analysis["storeys"])]
+    notes["layout"] += list(analysis.get("reading_notes") or [])
+    storeys = [_storey(st, notes, cols if i == 0 else None, used_ids, analysis if i == 0 else None) for i, st in enumerate(analysis["storeys"])]
+    from_outlines = any(n.startswith(OUTLINES_USED) for n in notes["layout"])
     floors = ext["floors"] or 1
     if len(storeys) == 1 and floors > 1:
         storeys += [_repeat_upper(storeys[0], level) for level in range(1, floors)]
@@ -81,7 +83,9 @@ def merge_to_spec(analysis: dict[str, Any]) -> tuple[dict[str, Any], dict[str, l
                                      **({"color": c} if (c := to_hex(ext["roof_color"])) else {})}}
     if c := to_hex(ext["wall_color"] or ext["wall_material"]):
         spec["wall_color"] = c
-    _scale_to_footprint(spec, ext, analysis, notes)
+    if not from_outlines:  # outlines are already in metres from the printed dimension lines
+        _scale_to_footprint(spec, ext, analysis, notes)
+        scale_to_printed(spec, analysis.get("printed_outer"), notes)
     _keep_fitting_openings(spec, notes)
     return spec, notes
 

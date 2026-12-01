@@ -82,7 +82,7 @@ class Relay:
         await self.send_json({"t": "interrupted"})
         if not self._guard.notified:
             self._guard.notified = True
-            await self.send_json({"t": "notice", "text": "Ozvena potlacena"})
+            await self.send_json({"t": "notice", "text": "Echo suppressed"})
 
     def _dropping(self) -> bool:
         return time.monotonic() < self._drop_until

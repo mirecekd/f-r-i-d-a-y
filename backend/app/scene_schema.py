@@ -4,6 +4,7 @@
 from app.scene_entity_schema import check_entity_value
 from app.scene_errors import SceneError
 from app.scene_lathe_schema import check_lathe_value
+from app.scene_mesh_schema import check_mesh_value
 
 MAX_OBJECTS = 5000
 MAX_ARRAY = 20000
@@ -32,6 +33,7 @@ KIND_PROPS: dict[str, set[str]] = {
     "gltf": {"url", "fit"},
     "extrude": {"walls", "outline", "thickness", "height", "floor"},
     "lathe": {"profile", "segments", "cap"},
+    "mesh": {"url", "format", "fit", "up", "wire", "unit", "origin"},
     "csg": {"op", "a", "b", "hide_inputs"},
     "entity": {"shape", "title", "subtitle", "thumb", "accent"},
     "link": {"from", "to", "style"},
@@ -39,7 +41,7 @@ KIND_PROPS: dict[str, set[str]] = {
 ALL_PROPS = COMMON.union(*KIND_PROPS.values())
 ANIM_TYPES = {"spin", "bob", "pulse", "orbit"}
 ANIM_KEYS = {"type", "speed", "axis", "amp"}
-VEC3_PROPS = {"pos", "rot", "from", "to", "offset"}
+VEC3_PROPS = {"pos", "rot", "from", "to", "offset", "origin"}
 NUMBER_PROPS = {"opacity", "head", "radius", "count", "seed", "turns", "height", "arms", "spacing",
                 "w", "h", "gap", "res", "thickness", "fit", "node_size"}
 BOOL_PROPS = {"visible", "hide_inputs", "closed", "directed", "show_values", "floor"}
@@ -110,7 +112,7 @@ def check_props(kind: str | None, props: dict, *, allow_identity: bool) -> None:
     for name, v in props.items():
         if name not in allowed:
             raise SceneError(f"unknown property '{name}'" + (f" for kind '{kind}'" if kind else ""))
-        if not check_entity_value(kind, name, v) and not check_lathe_value(name, v):
+        if not (check_entity_value(kind, name, v) or check_lathe_value(name, v) or check_mesh_value(kind, name, v)):
             _check_value(name, v)
 
 

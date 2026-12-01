@@ -14,7 +14,7 @@ export class Dropdown {
   private options: Option[] = [];
   private active = "";
 
-  constructor(private title: string, private onPick: (id: string) => void) {
+  constructor(private title: string, private onPick: (id: string) => void, private emptyText = "-") {
     this.btn.type = "button";
     this.btn.setAttribute("aria-haspopup", "listbox");
     this.btn.setAttribute("aria-expanded", "false");
@@ -38,7 +38,7 @@ export class Dropdown {
   private render(): void {
     const cur = this.options.find((o) => o.id === this.active);
     this.btn.disabled = this.options.length === 0;
-    this.btn.replaceChildren(el("span", "mp-role", this.title), el("span", "mp-cur", cur ? `${cur.mark ?? ""} ${cur.label}`.trim() : "-"));
+    this.btn.replaceChildren(el("span", "mp-role", this.title), el("span", "mp-cur", cur ? `${cur.mark ?? ""} ${cur.label}`.trim() : this.options.length === 0 ? this.emptyText : "-"));
     this.pop.replaceChildren(
       ...this.options.map((o) => {
         const b = el("button", "mp-opt vp-opt");
@@ -99,14 +99,14 @@ const MARK: Record<string, string> = { female: "\u2640", male: "\u2642" };
 interface VoiceInfo { id: string; label: string; gender: string; style: string }
 interface LangInfo { code: string; label: string }
 
-/** Voice ("Hlas") and language ("Jazyk") dropdowns fed by the `models` message. */
+/** Voice and language dropdowns fed by the `models` message. */
 export class VoicePick {
   private voice: Dropdown;
   private lang: Dropdown;
 
   constructor(net: Net, host: HTMLElement) {
-    this.voice = new Dropdown("Hlas", (id) => net.send({ t: "set_voice", voice: id }));
-    this.lang = new Dropdown("Jazyk", (id) => net.send({ t: "set_language", language: id }));
+    this.voice = new Dropdown("Voice", (id) => net.send({ t: "set_voice", voice: id }));
+    this.lang = new Dropdown("Language", (id) => net.send({ t: "set_language", language: id }));
     const wrap = el("div", "mp-wrap vp-wrap");
     wrap.append(this.voice.root, this.lang.root);
     host.append(wrap);
@@ -115,7 +115,7 @@ export class VoicePick {
       const voices: VoiceInfo[] = Array.isArray(m.voices) ? m.voices : [];
       const langs: LangInfo[] = Array.isArray(m.languages) ? m.languages : [];
       this.voice.update(
-        voices.map((v) => ({ id: v.id, label: v.label, hint: `${v.gender === "female" ? "zena" : "muz"}, ${v.style}`, mark: MARK[v.gender] })),
+        voices.map((v) => ({ id: v.id, label: v.label, hint: `${v.gender === "female" ? "female" : "male"}, ${v.style}`, mark: MARK[v.gender] })),
         m.voice ?? "",
       );
       this.lang.update(langs.map((l) => ({ id: l.code, label: l.label, hint: l.code })), m.language ?? "");

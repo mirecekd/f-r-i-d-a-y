@@ -23,9 +23,10 @@ _LEVEL_UNSUPPORTED = (
 )  # built from two parts: a linter mistakes the string's 'is' for an identity test
 
 
-def current() -> str:
-    """Pinned level, else FRIDAY_THINKING, else high; read at every request."""
-    for candidate in (prefs.thinking(), (os.getenv("FRIDAY_THINKING") or "").lower()):
+def current(model: str | None = None) -> str:
+    """The level pinned for `model`, else the global pin, else FRIDAY_THINKING, else high; read at every request."""
+    pinned = prefs.thinking_for(model) if model else None
+    for candidate in (pinned, prefs.thinking(), (os.getenv("FRIDAY_THINKING") or "").lower()):
         if candidate in LEVELS:
             return candidate
     return DEFAULT_LEVEL
@@ -87,7 +88,7 @@ AGENT = Rejections(
 
 def live_config(model: str, level: str | None = None) -> types.ThinkingConfig | None:
     """thinking_config for a Live connection, or None when `model` is known to reject it."""
-    usable = LIVE.usable_level(model, level or current())
+    usable = LIVE.usable_level(model, level or current(model))
     if model in LIVE.no_config or usable is None:
         return None
     return types.ThinkingConfig(thinking_level=_enum(usable), include_thoughts=False)
@@ -101,7 +102,7 @@ def _budget(model: str, level: str) -> int:
 
 def agent_config(model: str, level: str | None = None) -> types.ThinkingConfig | None:
     """thinking_config for generateContent: levels for 3.x models, thinking_budget for 2.5 (and learned) ones."""
-    wanted = level or current()
+    wanted = level or current(model)
     if model in AGENT.no_config:
         return None
     usable = AGENT.usable_level(model, wanted)
@@ -112,4 +113,4 @@ def agent_config(model: str, level: str | None = None) -> types.ThinkingConfig |
 
 def litellm_effort(model: str, catalog_top: str | None, level: str | None = None) -> str:
     """reasoning_effort for `model`: `max` is its strongest effort (see thinking_litellm)."""
-    return thinking_litellm.effort(model, level or current(), catalog_top)
+    return thinking_litellm.effort(model, level or current(model), catalog_top)

@@ -35,7 +35,7 @@ export async function mountMemoryGraph(body: HTMLElement, data: any, io: SearchI
   let selected: MemNode | null = null;
   let neighbours = new Set<string>();
   let idleAt = 0;
-  let fitted = false; // zoomToFit after the first settle only; "Vycentrovat" fits on demand
+  let fitted = false; // zoomToFit after the first settle only; "Recenter" fits on demand
   let touched = false; // the user moved the camera before the first settle
   const adj = adjacency(nodes, links);
   const matches = (n: MemNode) => !query || `${n.label} ${n.project}`.toLowerCase().includes(query);
@@ -48,7 +48,7 @@ export async function mountMemoryGraph(body: HTMLElement, data: any, io: SearchI
     toggleFilters: () => filters.toggle(),
     toggleFull: () => setFull(!root.classList.contains("mg-full")),
     close: () => body.closest(".vp")?.querySelector<HTMLElement>(".vp-x")?.click(),
-    ask: (n) => (window as any).__friday?.send({ t: "chat", text: `Rekni mi o ${n.label}` }),
+    ask: (n) => (window as any).__friday?.send({ t: "chat", text: `Tell me about ${n.label}` }),
   });
   const root = ui.root;
   body.append(root);

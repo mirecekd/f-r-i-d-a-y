@@ -1,7 +1,7 @@
 // frontend/src/gesture/tracker.ts - lazy MediaPipe HandLandmarker on a camera stream (glue: never run with a real camera here).
 import type { Frame } from "./hand";
 
-export const MODEL_MISSING = "Model gest neni nainstalovan: spust scripts/fetch-gesture-model.sh";
+export const MODEL_MISSING = "The gesture model is not installed: run scripts/fetch-gesture-model.sh";
 const DEFAULT_MODEL = "/models/hand_landmarker.task";
 const FRAME_MS = 33;
 const HIDDEN_MS = 1000;
@@ -57,7 +57,7 @@ export class HandTracker {
     try {
       this.lm = await load(url);
     } catch (e) {
-      return `Gesta: ${e instanceof Error ? e.message : String(e)}`;
+      return `Gestures: ${e instanceof Error ? e.message : String(e)}`;
     }
     const shared = (document.querySelector("#capprev video") as HTMLVideoElement | null)?.srcObject;
     if (shared instanceof MediaStream && shared.active) this.stream = shared;
@@ -66,7 +66,7 @@ export class HandTracker {
         this.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 } }, audio: false });
         this.own = true;
       } catch {
-        return "Kamera neni dostupna";
+        return "The camera is not available";
       }
     }
     this.video.srcObject = this.stream;

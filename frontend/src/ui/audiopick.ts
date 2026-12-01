@@ -4,12 +4,12 @@ import { el } from "../views/dom";
 import "./audiopick.css";
 
 const CHOICES: { value: string | null; label: string }[] = [
-  { value: "1", label: "Sluchatka (plna duplex, bez omezeni)" },
-  { value: "0", label: "Reproduktor (zabrani ozvene)" },
-  { value: null, label: "Automaticky" },
+  { value: "1", label: "Headphones (full duplex, no limits)" },
+  { value: "0", label: "Speaker (prevents echo)" },
+  { value: null, label: "Automatic" },
 ];
 
-/** Settings section "Zvuk": headphones / speaker / automatic. Speaker mode turns the echo gate on. */
+/** Settings section "Sound": headphones / speaker / automatic. Speaker mode turns the echo gate on. */
 export class AudioPick {
   private buttons: HTMLButtonElement[] = [];
   private note = el("p", "st-note ap-note");
@@ -17,7 +17,7 @@ export class AudioPick {
   constructor(host: HTMLElement, private voice: Voice) {
     const group = el("div", "ap-group");
     group.setAttribute("role", "radiogroup");
-    group.setAttribute("aria-label", "Zvuk");
+    group.setAttribute("aria-label", "Sound");
     for (const c of CHOICES) {
       const b = el("button", "mp-btn ap-opt", c.label);
       b.type = "button";
@@ -41,7 +41,7 @@ export class AudioPick {
       this.buttons[i].setAttribute("aria-checked", String(on));
     });
     this.note.textContent = this.voice.gated
-      ? "Mikrofon se behem rece Friday tlumi, preruseni je mozne hlasitou rec."
-      : "Mikrofon je otevreny stale.";
+      ? "The microphone is muted while Friday speaks; you can interrupt by speaking loudly."
+      : "The microphone stays open.";
   }
 }

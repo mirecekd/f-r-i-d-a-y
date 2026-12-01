@@ -27,6 +27,11 @@ CREATE INDEX IF NOT EXISTS items_updated ON items (updated_at);
 """
 _FTS = ("CREATE VIRTUAL TABLE IF NOT EXISTS deck_fts USING fts5"
         "(title, subtitle, tags, text, tokenize='unicode61 remove_diacritics 2');")
+_CHUNKS = """
+CREATE VIRTUAL TABLE IF NOT EXISTS file_chunks USING fts5
+  (file_id UNINDEXED, chunk_no UNINDEXED, text, tokenize='unicode61 remove_diacritics 2');
+CREATE TABLE IF NOT EXISTS file_chunk_state (file_id TEXT PRIMARY KEY, chunks INTEGER NOT NULL);
+"""
 
 
 def db_path() -> Path:
@@ -53,6 +58,7 @@ def _init(conn: sqlite3.Connection) -> None:
     if not os.getenv("FRIDAY_DECK_NO_FTS"):
         try:
             conn.executescript(_FTS)
+            conn.executescript(_CHUNKS)
         except sqlite3.OperationalError as e:
             log.warning("deck: FTS5 unavailable (%s); search falls back to LIKE", e)
 

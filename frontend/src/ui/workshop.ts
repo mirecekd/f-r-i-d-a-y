@@ -25,7 +25,7 @@ export interface WorkshopDeps {
   ask(text: string): void;
 }
 
-/** The Workshop (Dilna): camera glide into and out of the table, the side panel, W / Esc keys and snapshots for the model. The rest is ordinary scene ops. */
+/** The Workshop: camera glide into and out of the table, the side panel, W / Esc keys and snapshots for the model. The rest is ordinary scene ops. */
 export class Workshop {
   private state: WorkshopState = EMPTY_STATE;
   private lastId: string | null = null;

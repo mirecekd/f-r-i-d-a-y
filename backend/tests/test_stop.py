@@ -119,7 +119,7 @@ def test_stop_cancels_tool_turn_voice_and_denies_approval():
         assert cancelled == [True] and agent.turn_cancelled and voice.stopped == 1
         assert sorted(names) == ["chat", "draw", "voice"]
         assert sink.kinds("stopped")[-1]["cancelled"] == names
-        assert sink.kinds("notice")[-1]["text"] == "Zastaveno"
+        assert sink.kinds("notice")[-1]["text"] == "Stopped"
         assert sink.kinds("state")[-1]["state"] == "idle"
         assert sink.kinds("confirm_closed")[-1]["reason"] == "stopped"
         assert {"t": "tool", "id": "c1", "name": "draw", "status": "error"} in sink.events
