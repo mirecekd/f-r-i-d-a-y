@@ -66,3 +66,20 @@ jobs:
             ${{ env.IMAGE }}:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      # linux/amd64 only: the Chromium arm64 layer (apt libraries and the
+      # browser download under QEMU) would make the release much slower.
+      - name: Build and push the browse image (linux/amd64)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: browse
+          platforms: linux/amd64
+          push: true
+          build-args: |
+            FRIDAY_VERSION=${{ steps.version.outputs.version }}
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.version.outputs.version }}-browse
+            ${{ env.IMAGE }}:browse
+          cache-from: type=gha,scope=browse
+          cache-to: type=gha,mode=max,scope=browse

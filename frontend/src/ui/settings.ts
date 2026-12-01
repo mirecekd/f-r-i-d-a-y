@@ -17,7 +17,7 @@ export class Settings {
     this.panel.setAttribute("aria-hidden", "true");
     this.panel.append(el("div", "st-title", "Settings"), this.body);
     document.getElementById("hud")!.after(this.panel);
-    this.section("Modely"); // first in the list; Models mounts into it
+    this.section("Models"); // first in the list; the Models grid mounts into it
     this.buildDefaults();
     gear.onclick = () => this.toggle();
     document.addEventListener("pointerdown", (e) => {

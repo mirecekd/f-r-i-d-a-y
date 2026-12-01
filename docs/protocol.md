@@ -644,10 +644,18 @@ Idea credit: the browser-agent idea comes from the A.D.A V2 project (MIT, https:
 window (`frontend/src/ui/browsepanel.ts`: draggable by its title, resizable by the corner, Stop and Close buttons, a status line with the latest note; at most 4 frames per second are drawn). The result is `{ok, summary, pages: [urls visited], needs_user?, refused?}`. Server messages: `browse_open`, `browse_frame`,
 `browse_done` (table above). The window's Stop button sends the normal `stop` message; a stop cancels the run.
 
-Switches: `FRIDAY_BROWSE=1` registers the tool (default off, the Docker image and CI are unchanged); `pip install -r
-backend/requirements-browse.txt` installs Playwright (imported lazily; without it the tool returns an error with the install hint);
-Google Chrome must exist on the host. `FRIDAY_BROWSE_HOSTS` is a comma list of hosts the browser may visit without a per-run
+Switches: `FRIDAY_BROWSE=1` registers the tool (default off; the default image does not contain a browser); `pip install -r
+backend/requirements-browse.txt` installs Playwright (imported lazily; without it the tool returns an error with the install hint).
+The browser is Google Chrome when `/usr/bin/google-chrome` exists and `PLAYWRIGHT_BROWSERS_PATH` is not set, otherwise the Chromium
+that `playwright install chromium` put under `PLAYWRIGHT_BROWSERS_PATH` (`backend/app/browse/launch.py`). `--no-sandbox` is added only
+when the process runs as root or inside a container (the default container profile forbids the user namespaces the Chromium sandbox
+needs; the container is the isolation there). `FRIDAY_BROWSE_HOSTS` is a comma list of hosts the browser may visit without a per-run
 approval (`example.com` is that host only, `*.example.com` its subdomains).
+
+Docker: the separate image tag `ghcr.io/<owner>/<repo>:browse` (and `:<version>-browse`, linux/amd64 only) is the default image plus
+Playwright, a bundled Chromium in `/ms-playwright` and `FRIDAY_BROWSE=1`; build it yourself with `docker build --target browse .`.
+The container needs outbound internet to the hosts in `FRIDAY_BROWSE_HOSTS` (and the start host of a run); set `FRIDAY_BROWSE_HOSTS`
+in `.env`. The model key (`GEMINI_API_KEY`) is used as before.
 
 Security design (binding):
 

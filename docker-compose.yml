@@ -5,6 +5,8 @@ services:
       args:
         FRIDAY_VERSION: ${FRIDAY_VERSION:-}
     image: ghcr.io/mirecekd/f-r-i-d-a-y:latest
+    # With the browser agent (browse_task, needs FRIDAY_BROWSE_HOSTS in .env):
+    # image: ghcr.io/mirecekd/f-r-i-d-a-y:browse
     container_name: friday
     restart: unless-stopped
     env_file:

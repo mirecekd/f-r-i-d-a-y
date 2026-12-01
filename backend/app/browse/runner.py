@@ -1,5 +1,5 @@
 # backend/app/browse/runner.py
-"""Playwright adapter: one fresh, isolated, headless Chrome context per run, with every request checked by the NavigationGuard.
+"""Playwright adapter: one fresh, isolated, headless Chrome or Chromium context per run, with every request checked by the NavigationGuard.
 
 playwright is imported lazily (it is an optional dependency, see requirements-browse.txt).
 """
@@ -11,10 +11,11 @@ from typing import Any
 
 from app.browse.actions import VIEW_H, VIEW_W
 from app.browse.guard import NavigationGuard
+from app.browse.launch import launch_options
 
 log = logging.getLogger("friday.browse")
 
-INSTALL_HINT = "browse_task needs Playwright: pip install -r backend/requirements-browse.txt (Chrome must be installed)"
+INSTALL_HINT = "browse_task needs Playwright: pip install -r backend/requirements-browse.txt (Google Chrome must be installed, or use the :browse image)"
 NAV_TIMEOUT_MS = 15_000
 JPEG_QUALITY = 60
 KEYS = {k.lower(): k for k in ("Control", "Shift", "Alt", "Meta", "Enter", "Escape", "Tab", "Backspace", "Delete", "Space",
@@ -91,9 +92,9 @@ async def open_page(guard: NavigationGuard) -> AsyncIterator[PlaywrightPage]:
         raise BrowserUnavailable(INSTALL_HINT) from e
     async with async_playwright() as pw:
         try:
-            browser = await pw.chromium.launch(channel="chrome", headless=True, args=["--disable-dev-shm-usage"])
+            browser = await pw.chromium.launch(**launch_options())
         except Exception as e:
-            raise BrowserUnavailable(f"Chrome could not be started ({type(e).__name__}); install Google Chrome") from e
+            raise BrowserUnavailable(f"The browser could not be started ({type(e).__name__}); install Google Chrome or use the :browse image") from e
         try:
             context = await browser.new_context(
                 viewport={"width": VIEW_W, "height": VIEW_H}, accept_downloads=False, service_workers="block",

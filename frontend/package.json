@@ -18,7 +18,8 @@
     "test:browse": "node --experimental-strip-types tests/browsepanel_logic.mjs",
     "test:gesture": "node --experimental-strip-types tests/gesture_logic.mjs && node --experimental-strip-types tests/gesture_logic2.mjs && node --experimental-strip-types tests/gesture_filter.mjs && node --experimental-strip-types tests/gesture_point.mjs && node --experimental-strip-types tests/gesture_pointer.mjs && node --experimental-strip-types tests/gesture_recorder.mjs && node --experimental-strip-types tests/gesture_lab.mjs && node --experimental-strip-types tests/gesture_pointing.mjs && node --experimental-strip-types tests/gesture_pose.mjs && node --experimental-strip-types tests/gesture_pair.mjs && node --experimental-strip-types tests/gesture_mapper.mjs && node --experimental-strip-types tests/gesture_pick.mjs && node --experimental-strip-types tests/gesture_replay.mjs && node --experimental-strip-types tests/probe_scenarios.mjs && node --experimental-strip-types tests/probe_payload.mjs && node --experimental-strip-types tests/gesture_probe_replay.mjs && node --experimental-strip-types tests/reticle_logic.mjs",
     "test:reticle": "node tests/reticle_dom.mjs",
-    "test:deckhand": "node tests/deck_hand.mjs"
+    "test:deckhand": "node tests/deck_hand.mjs",
+    "test:settings": "node tests/settings_dom.mjs"
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.3.0",

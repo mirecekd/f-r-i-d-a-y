@@ -4,6 +4,22 @@ Versions are `YYYYMMDD.X` (build day and the counter of that day).
 
 ## [Unreleased]
 
+## [20261201.2] - 2026-12-01
+
+### Fixed
+
+- Settings > Models: the row labels no longer wrap letter by letter and the empty duplicate section "Modely" is gone (`tests/settings_dom.mjs`).
+- The hand gesture model (`hand_landmarker.task`) is now baked into the Docker image at build time (checksum-verified `ADD`, the build fails
+  when the sha256 differs, nothing is downloaded at boot); `scripts/fetch-gesture-model.sh` remains for builds without Docker and checks the
+  same sha256 (`scripts/gesture-model.sha256`).
+- `browse_task` starts the bundled Chromium when Google Chrome is not installed or `PLAYWRIGHT_BROWSERS_PATH` is set, and adds
+  `--no-sandbox` only as root or in a container.
+
+### New
+
+- Image tag `:browse` (and `:<version>-browse`, linux/amd64): the default image plus Playwright, Chromium and `FRIDAY_BROWSE=1`
+  (`docker build --target browse .`). The default image stays small.
+
 ## [20261201.1] - 2026-12-01
 
 ### New

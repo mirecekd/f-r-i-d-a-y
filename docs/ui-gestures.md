@@ -137,12 +137,14 @@ git-ignored) and prints `skipped: no recordings` when they are missing. `tests/g
 ### Model download
 
 The model and the wasm runtime are not committed. The wasm comes from the npm package `@mediapipe/tasks-vision` (Apache-2.0)
-as a lazily loaded chunk. The model `hand_landmarker.task` (Apache-2.0, Google MediaPipe) is fetched once with
-`scripts/fetch-gesture-model.sh` from
+as a lazily loaded chunk. The model `hand_landmarker.task` (Apache-2.0, Google MediaPipe, 7 819 105 bytes) is already inside the Docker image: the Dockerfile
+fetches it at build time (never at boot) from
 `https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task`
-into `frontend/public/models/` (git-ignored; copied to the served build by `npm run build`). The app requests
+and the build fails when its sha256 differs from `scripts/gesture-model.sha256`. Only a build WITHOUT Docker needs
+`scripts/fetch-gesture-model.sh`, which downloads the same file, checks the same sha256 and puts it into `frontend/public/models/`
+(git-ignored; copied to the served build by `npm run build`). The app requests
 `/models/hand_landmarker.task` (override with `?gesturemodel=<url>`); when it is missing the preview says
-"Model gest neni nainstalovan: spust scripts/fetch-gesture-model.sh". The backend must serve the `/models` directory of its static root.
+"The gesture model is not installed: run scripts/fetch-gesture-model.sh". The backend must serve the `/models` directory of its static root.
 
 ### Privacy
 

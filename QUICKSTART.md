@@ -27,11 +27,16 @@ Check it works: say "hello"; the orb pulses while Friday answers by voice. Pick 
 To use the prebuilt image instead of building, set `image: ghcr.io/mirecekd/f-r-i-d-a-y:latest` and run
 `docker compose pull && docker compose up -d`.
 
+For the browser agent (`browse_task`) use the larger image `ghcr.io/mirecekd/f-r-i-d-a-y:browse` (amd64 only; it contains Chromium and sets
+`FRIDAY_BROWSE=1`) or build it with `docker build --target browse -t friday:browse .`. Set `FRIDAY_BROWSE_HOSTS=example.com,...` in `.env`;
+the container needs outbound internet to those hosts. The default image has no browser.
+
 Data (uploads, models, preferences) lives in `./data`.
 
 ## 2. Without Docker
 
 ```sh
+scripts/fetch-gesture-model.sh                # hand gestures only: the Docker image already contains this model
 cd frontend && npm ci && npm run build        # builds into backend/static
 cd ../backend && python -m venv .venv && .venv/bin/pip install -r requirements.txt
 GEMINI_API_KEY=your-key FRIDAY_DATA_DIR=./data .venv/bin/uvicorn app.main:app --port 8670

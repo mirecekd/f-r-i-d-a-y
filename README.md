@@ -82,7 +82,7 @@ docker compose up -d --build
 ```
 
 More in [QUICKSTART.md](QUICKSTART.md). The prebuilt multi-arch image (amd64, arm64) is
-`ghcr.io/mirecekd/f-r-i-d-a-y:latest`.
+`ghcr.io/mirecekd/f-r-i-d-a-y:latest`; the `:browse` tag (amd64) adds a bundled Chromium for the browser agent (`FRIDAY_BROWSE_HOSTS`, see QUICKSTART).
 
 ## 🔧 Configuration
 
